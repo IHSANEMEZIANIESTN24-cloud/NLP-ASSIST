@@ -68,7 +68,7 @@ details button { margin-top: 0.5rem; }
 .meta { color: var(--soft); margin-bottom: 0.8rem; }
 .sheet-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 24rem; overflow-y: auto; border-top: 1px solid var(--line); padding-top: 0.8rem; }
 .sheet-empty { color: var(--soft); max-width: 26rem; }
-.chapters { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+.chapters { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
 .chapters a { padding: 1.2rem 1.4rem 1.2rem 0; text-decoration: none; }
 .chapters a + a { padding-inline-start: 1.4rem; border-inline-start: 1px solid var(--line); }
 .chapters p { color: var(--soft); margin-top: 0.3rem; }

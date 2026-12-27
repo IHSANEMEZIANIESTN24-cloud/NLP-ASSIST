@@ -1,6 +1,6 @@
 # Interface de l'Atelier TLN
 
-Interface Next.js du projet. Elle affiche les notions des chapitres 2, 3 et 4 et envoie les textes à l'API Python.
+Interface Next.js du projet. Elle affiche les notions des chapitres 1 à 4 et envoie les textes à l'API Python.
 
 ```bash
 npm ci

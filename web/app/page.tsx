@@ -11,6 +11,7 @@ type Extracted = {
 };
 const LANGS: Record<string, string> = { fr: "français", en: "anglais", ar: "arabe" };
 const CHAPTERS = [
+  ["/chapitre-1", "Introduction", "Histoire du NLP, applications, niveaux du langage, défis et bibliothèques."],
   ["/chapitre-2", "Prétraitement", "Tokens, mots vides, stemming, étiquettes grammaticales, entités, syntaxe."],
   ["/chapitre-3", "Représentation", "Sac de mots, TF-IDF, Word2Vec, GloVe, FastText, similarité cosinus."],
   ["/chapitre-4", "Deep Learning", "CNN, RNN, LSTM, GRU, Bi-LSTM-CRF, génération de texte et Seq2Seq."],
@@ -33,7 +34,7 @@ export default function Home() {
   return (
     <main className="home">
       <section className="hero">
-        <h1>Un document, <mark>trois chapitres</mark> de cours.</h1>
+        <h1>Un document, <mark>quatre chapitres</mark> de cours.</h1>
         {STATIC ? (
           <>
             <p>Les modèles entraînés pour le cours, leurs courbes et matrices de confusion, et le principe de chaque notion. L’import de documents fonctionne dans la <a href={REPO}>version à installer</a>.</p>

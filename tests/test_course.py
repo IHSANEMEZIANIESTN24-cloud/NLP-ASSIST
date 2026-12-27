@@ -5,11 +5,38 @@ import math
 import pytest
 import torch
 
-from pdf_nlp_assistant.course import infer, prep, vectors
+from pdf_nlp_assistant.course import infer, intro, prep, vectors
 from pdf_nlp_assistant.course.nets import CRF, PAD, TAGS, RNNClassifier
 from pdf_nlp_assistant.course.train import pad, sentiment_ids, spans
 
 needs = lambda name: pytest.mark.skipif(not infer.status()[name], reason=f"modèle {name} non entraîné")
+
+
+# Chapitre 1
+def test_eliza_gives_the_answer_of_the_course():
+    assert intro.eliza("Mon ami dit que je suis triste.")["answer"] == "Pourquoi votre ami dit-il que vous êtes triste ?"
+    assert intro.eliza("Je suis fatigué parce que j’ai trop de travail !")["answer"] == \
+        "Depuis quand êtes-vous fatigué parce que vous avez trop de travail ?"
+
+
+@pytest.mark.parametrize("message", ["Bonjour", "Ma mère dit que je mange trop", "Mon ami dit que tu m'aimes"])
+def test_eliza_does_not_invent_a_conjugation(message):
+    assert intro.eliza(message) == {"answer": "Pouvez-vous m'en dire plus ?", "rule": None, "captured": []}
+
+
+def test_regex_finds_the_formats_of_the_course():
+    out = intro.regex_demo("Tél. 123-456-7890,  mail a.b@site.com, le 15/01/2027 à 62000 Nador !")
+    assert [p["found"] for p in out["patterns"]] == [["123-456-7890"], ["a.b@site.com"], ["15/01/2027"], ["62000"]]
+    assert out["clean"] == "Tél 123 456 7890 mail a b site com le 15 01 2027 à 62000 Nador"
+
+
+def test_typographic_apostrophe_is_read_like_a_straight_one():
+    from pdf_nlp_assistant.api.course import TextIn
+
+    text = "L’ami d’Ali n’aime pas l’école."
+    body = TextIn(text=text, lang="fr")
+    assert len(body.text) == len(text)
+    assert [t["pos"] for t in prep.analyze(body.text, "fr")["tokens"]][:4] == ["DET", "NOUN", "ADP", "PROPN"]
 
 
 # Chapitre 2

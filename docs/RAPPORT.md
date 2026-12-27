@@ -2,12 +2,16 @@
 
 ## 1. Sujet
 
-L'application importe un PDF en français, en anglais ou en arabe, puis montre chaque notion des chapitres 2, 3 et 4 sur ce texte. Nous avons entraîné nous-mêmes les modèles du chapitre 4, avec les architectures du cours.
+L'application importe un PDF en français, en anglais ou en arabe, puis montre chaque notion des chapitres 2, 3 et 4 sur ce texte. Le chapitre 1 présente le domaine, avec des exemples à essayer. Nous avons entraîné nous-mêmes les modèles du chapitre 4, avec les architectures du cours.
 
 ## 2. Notions couvertes
 
 | Chapitre | Notion | Où la voir | Code |
 |---|---|---|---|
+| 1 | NLU et NLG, évolution, applications, niveaux du langage, défis | Introduction | `web/components/chapter1.tsx` |
+| 1 | ELIZA : petit chatbot à règles, en français | Introduction > Évolution et ELIZA | `course/intro.py` |
+| 1 | Ironie, texte bruyant et ponctuation, testés sur nos modèles | Introduction > Défis | `course/infer.py`, `course/prep.py` |
+| 1 | Expressions régulières : extraction et nettoyage | Introduction > Bibliothèques et regex | `course/intro.py` |
 | 2 | Abréviations, emojis, nombres, casse, ponctuation, mots vides | Prétraitement > Normalisation | `course/prep.py` |
 | 2 | Tokenisation et phrases, NLTK et spaCy ; attributs `shape_`, `is_alpha`, `is_stop` | Prétraitement > Tokenisation | `course/prep.py` |
 | 2 | Exercices de segmentation : « : » comme fin de phrase, abréviations arabes avec Stanza | Prétraitement > Tokenisation | `course/prep.py` |

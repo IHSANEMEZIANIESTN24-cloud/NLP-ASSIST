@@ -43,7 +43,7 @@ Chaque écran de l'application doit donc correspondre à une notion du cours. Le
 | 4 | Bi-LSTM-CRF, schéma BIO | **Manquant** | 3 |
 | TP1 | CNN stories, SPAM, DrugProt, tweets | **Manquant** | 1 |
 
-Le chapitre 1 n'est pas dans `Cours_prof/`. S'il existe, l'ajouter et compléter ce tableau.
+Le chapitre 1 (introduction) a été ajouté le 27 décembre 2026 : page « Introduction » de l'application.
 
 ## Ordre de travail
 

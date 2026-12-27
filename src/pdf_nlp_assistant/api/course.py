@@ -10,10 +10,10 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request, UploadFile
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from pdf_nlp_assistant.core.logging_config import get_logger
-from pdf_nlp_assistant.course import ModelMissing, infer, prep, vectors
+from pdf_nlp_assistant.course import ModelMissing, infer, intro, prep, vectors
 
 router = APIRouter(prefix="/api/course", tags=["course"])
 logger = get_logger("course")
@@ -31,9 +31,19 @@ class TextIn(Body):
     text: str = Field(min_length=1, max_length=MAX_TEXT)
     lang: Lang = "auto"
 
+    @field_validator("text")
+    @classmethod
+    def straight_apostrophe(cls, value: str) -> str:
+        """Les PDF contiennent « ’ », que spaCy étiquette mal en français : « L’ » devenait un nom propre."""
+        return value.replace("’", "'")
+
     @property
     def language(self) -> str:
         return prep.detect_language(self.text) if self.lang == "auto" else self.lang
+
+
+class MessageIn(Body):
+    text: str = Field(min_length=1, max_length=2000)
 
 
 class NormalizeIn(TextIn):
@@ -164,6 +174,17 @@ def extract(request: Request, file: UploadFile) -> dict[str, Any]:
         "truncated": len(text) > MAX_TEXT or total > MAX_PAGES,
         "scanned": not text.strip(), "language": prep.detect_language(text) if text.strip() else None,
     }
+
+
+# ------------------------------------------------------------------ Chapitre 1
+@router.post("/eliza")
+def eliza(body: MessageIn) -> dict[str, Any]:
+    return intro.eliza(body.text)
+
+
+@router.post("/regex")
+def regex(body: MessageIn) -> dict[str, Any]:
+    return intro.regex_demo(body.text)
 
 
 # ------------------------------------------------------------------ Chapitre 2

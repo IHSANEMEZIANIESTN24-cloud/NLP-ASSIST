@@ -1,5 +1,6 @@
 """Notions du cours de TLN : un fichier par chapitre.
 
+- ``intro.py``   : chapitre 1, ELIZA et expressions régulières
 - ``prep.py``    : chapitre 2, prétraitement
 - ``vectors.py`` : chapitre 3, représentation du texte
 - ``nets.py``    : chapitre 4, architectures (PyTorch)

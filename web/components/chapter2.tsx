@@ -7,11 +7,11 @@ import { useCall } from "@/lib/api";
 import { isArabic } from "@/lib/document";
 
 type Token = { text: string; lemma: string; pos: string; dep: string; shape: string; is_alpha: boolean; is_stop: boolean; head: number; sentence: number };
-type Analysis = {
+export type Analysis = {
   language: string; engine: string; tokens: Token[]; sentences: string[]; pos_counts: Record<string, number>;
   entities: { start: number; end: number; text: string; label: string }[];
 };
-const POS: Record<string, string> = {
+export const POS: Record<string, string> = {
   NOUN: "nom", PROPN: "nom propre", VERB: "verbe", AUX: "auxiliaire", ADJ: "adjectif", ADV: "adverbe", DET: "déterminant",
   PRON: "pronom", ADP: "préposition", CCONJ: "conjonction", SCONJ: "conj. de subordination", PUNCT: "ponctuation",
   NUM: "nombre", PART: "particule", INTJ: "interjection", SYM: "symbole", X: "autre",

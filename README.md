@@ -1,6 +1,6 @@
 # Atelier TLN
 
-Application de traitement du langage naturel en français, en anglais et en arabe. On importe un PDF, puis on applique au texte chaque notion des chapitres 2, 3 et 4 du cours.
+Application de traitement du langage naturel en français, en anglais et en arabe. On importe un PDF, puis on applique au texte chaque notion des chapitres 1 à 4 du cours.
 
 - **Interface :** Next.js, dans `web/`
 - **API :** FastAPI, dans `src/pdf_nlp_assistant/`
