@@ -48,7 +48,7 @@ TWEETS = (
 
 # modèles entraînés du projet, publiés avec le code
 WEIGHTS = ROOT / "storage" / "models" / "course"
-WEIGHTS_URL = "https://github.com/AvoCahDoe/NLP-ASSIST/releases/download/modeles-v1"
+WEIGHTS_URL = "https://github.com/IHSANEMEZIANIESTN24-cloud/NLP-ASSIST/releases/download/modeles-v1"
 WEIGHTS_SHA256 = {
     "fasttext.kv": "42d3a9725b095a41b308e5fb441af25a79ca0453db8a3a37d21c41f82343134f",
     "generation.pt": "fd1218bf571834271c302f96eef31ad846f5a35abc643879d7a6843841c587b2",
