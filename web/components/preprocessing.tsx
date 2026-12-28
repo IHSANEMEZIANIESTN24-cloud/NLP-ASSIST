@@ -134,7 +134,7 @@ export function Tags() {
       <Lead>Chaque mot reçoit sa catégorie grammaticale. « plays » est un verbe, puis un nom.</Lead>
       <Method id="pos" />
       <TextForm value={text} onChange={setText} busy={busy} action="Étiqueter" onRun={() => go(text)} />
-      <p className="examples"><Example text="Moses supposes his toeses are roses." busy={busy} onPick={(t) => { setText(t); go(t); }}>Exemple du cours</Example></p>
+      <p className="examples"><Example text="Moses supposes his toeses are roses." busy={busy} onPick={(t) => { setText(t); go(t); }}>Exemple en anglais</Example></p>
       <Failure text={error} />
       {data && (
         <>
@@ -155,7 +155,7 @@ export function Tags() {
               {nltk.data && <Table head={["Mot", "Étiquette", "Sens"]} rows={nltk.data.tags.slice(0, 60).map((t) => [t.text, <code key="t">{t.tag}</code>, t.meaning])} />}
               <Note>NLTK utilise les étiquettes Penn Treebank, plus détaillées : le temps du verbe, le pluriel.</Note>
             </>
-          ) : <Note>L’étiqueteur de NLTK n’existe qu’en anglais. Essayez l’exemple du cours pour le comparer à spaCy.</Note>}
+          ) : <Note>L’étiqueteur de NLTK n’existe qu’en anglais. Essayez l’exemple en anglais pour le comparer à spaCy.</Note>}
         </>
       )}
     </>
@@ -188,9 +188,9 @@ export function Entities() {
       <Lead>La NER repère les personnes, les organisations et les lieux, comme un surligneur à plusieurs couleurs.</Lead>
       <Method id="entities" />
       <TextForm value={text} onChange={setText} busy={busy} action="Repérer les entités" onRun={() => go(text)} />
-      <p className="examples"><Example text="Apple was founded by Steve Jobs in Cupertino in 1976." busy={busy} onPick={(t) => { setText(t); go(t); }}>Exemple du cours, en anglais</Example></p>
+      <p className="examples"><Example text="Apple was founded by Steve Jobs in Cupertino in 1976." busy={busy} onPick={(t) => { setText(t); go(t); }}>Exemple en anglais</Example></p>
       <Failure text={error} />
-      {data?.language === "ar" && <Note>Pas de modèle spaCy pour l’arabe. Le Bi-LSTM-CRF du chapitre Deep Learning la fait.</Note>}
+      {data?.language === "ar" && <Note>Pas de modèle spaCy pour l’arabe. Le Bi-LSTM-CRF de la page Deep Learning la fait.</Note>}
       {data && data.language !== "ar" && (
         <>
           <p className="marked">{parts}</p>
@@ -203,7 +203,7 @@ export function Entities() {
               {nltk.data && (nltk.data.entities.length
                 ? <p className="marked">{nltk.data.entities.map((e, i) => <span key={i}><Entity text={e.text} label={e.label} />{" "}</span>)}</p>
                 : <Note>NLTK ne trouve aucune entité.</Note>)}
-              <Note>Dans l’exemple du cours, NLTK prend « Apple » pour une personne.</Note>
+              <Note>Dans l’exemple en anglais, NLTK prend « Apple » pour une personne.</Note>
             </>
           )}
         </>
@@ -231,7 +231,7 @@ export function Matchers() {
         )}
       </TextForm>
       <p><Example text="أنا أكتب رسالة. هو كتب رسالة أمس. نحن نكتب كل يوم. هم يكتبون رواية." busy={busy}
-        onPick={(t) => { setText(t); setKind("token"); run("match", { text: t, kind: "token", phrases: [] }); }}>Essayer l’exemple arabe du cours</Example></p>
+        onPick={(t) => { setText(t); setKind("token"); run("match", { text: t, kind: "token", phrases: [] }); }}>Essayer l’exemple arabe</Example></p>
       <Failure text={error} />
       {data && (
         <>

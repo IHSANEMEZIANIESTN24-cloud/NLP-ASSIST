@@ -8,7 +8,7 @@ import { Nav } from "@/components/nav";
 
 export const metadata: Metadata = {
   title: "Atelier TLN",
-  description: "Les notions du cours de traitement des langages naturels, appliquées à vos documents PDF.",
+  description: "Analysez vos documents PDF en français, en anglais et en arabe, du nettoyage du texte aux réseaux de neurones.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -10,11 +10,11 @@ type Extracted = {
   filename: string; page_count: number; text: string; truncated: boolean; scanned: boolean; language: string | null;
 };
 const LANGS: Record<string, string> = { fr: "français", en: "anglais", ar: "arabe" };
-const CHAPTERS = [
-  ["/chapitre-1", "Introduction", "Histoire du NLP, applications, niveaux du langage, défis et bibliothèques."],
-  ["/chapitre-2", "Prétraitement", "Tokens, mots vides, stemming, étiquettes grammaticales, entités, syntaxe."],
-  ["/chapitre-3", "Représentation", "Sac de mots, TF-IDF, Word2Vec, GloVe, FastText, similarité cosinus."],
-  ["/chapitre-4", "Deep Learning", "CNN, RNN, LSTM, GRU, Bi-LSTM-CRF, génération de texte et Seq2Seq."],
+const SECTIONS = [
+  ["/introduction", "Introduction", "Histoire du NLP, applications, niveaux du langage, défis et bibliothèques."],
+  ["/pretraitement", "Prétraitement", "Tokens, mots vides, stemming, étiquettes grammaticales, entités, syntaxe."],
+  ["/representation", "Représentation", "Sac de mots, TF-IDF, Word2Vec, GloVe, FastText, similarité cosinus."],
+  ["/deep-learning", "Deep Learning", "CNN, RNN, LSTM, GRU, Bi-LSTM-CRF, génération de texte et Seq2Seq."],
 ] as const;
 
 export default function Home() {
@@ -34,15 +34,15 @@ export default function Home() {
   return (
     <main className="home">
       <section className="hero">
-        <h1>Un document, <mark>quatre chapitres</mark> de cours.</h1>
+        <h1>Un document, <mark>toutes les étapes</mark> du NLP.</h1>
         {STATIC ? (
           <>
-            <p>Les modèles entraînés pour le cours, leurs courbes et matrices de confusion, et le principe de chaque notion. L’import de documents fonctionne dans la <a href={REPO}>version à installer</a>.</p>
+            <p>Les modèles que nous avons entraînés, leurs courbes et matrices de confusion, et le principe de chaque notion. L’import de documents fonctionne dans la <a href={REPO}>version à installer</a>.</p>
             <Link href="/resultats" className="button primary">Voir les résultats</Link>
           </>
         ) : (
         <>
-        <p>Importez un PDF en français, en anglais ou en arabe, puis appliquez-lui chaque notion vue en classe.</p>
+        <p>Importez un PDF en français, en anglais ou en arabe, puis suivez-le du nettoyage du texte jusqu’aux réseaux de neurones.</p>
         <div className={over ? "drop over" : "drop"} onDragOver={(e) => { e.preventDefault(); setOver(true); }}
           onDragLeave={() => setOver(false)} onDrop={drop}>
           <input ref={input} type="file" accept="application/pdf" hidden
@@ -84,12 +84,12 @@ export default function Home() {
             <div className="sheet-text" tabIndex={0} dir={isArabic(doc.text) ? "rtl" : "ltr"}>{doc.text}</div>
           </>
         ) : (
-          <p className="sheet-empty">Le texte de votre document s’affichera ici. Sans document, chaque notion propose l’exemple du cours.</p>
+          <p className="sheet-empty">Le texte de votre document s’affichera ici. Sans document, chaque page propose un exemple.</p>
         )}
       </section>}
 
-      <nav className="chapters" aria-label="Chapitres">
-        {CHAPTERS.map(([href, title, text]) => (
+      <nav className="chapters" aria-label="Pages de l’atelier">
+        {SECTIONS.map(([href, title, text]) => (
           <Link key={href} href={href}><h2>{title}</h2><p>{text}</p></Link>
         ))}
       </nav>

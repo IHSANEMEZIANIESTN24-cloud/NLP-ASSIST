@@ -112,7 +112,7 @@ Dire si un avis de film en anglais est positif ou négatif. L'application montre
 
 ### Ce que l'on observe
 
-- Le CNN est le meilleur : 87,7 % sur le test. Il surapprend un peu, avec 4,4 points de plus sur le train.
+- Le CNN est le meilleur : 87,7 % sur le test. Il surapprend un peu, avec 4,1 points de plus sur le train.
 - Le RNN simple reste à 63,3 % sur le test et à 64,2 % sur le train. Ce n'est donc pas du surapprentissage : il n'arrive pas à apprendre ces longs textes. Un RNN simple oublie vite le début d'une longue suite, ce que le LSTM et le GRU corrigent avec leurs portes.
 - Les courbes du LSTM et du GRU montent et descendent d'une époque à l'autre. C'est pourquoi nous gardons la meilleure époque en validation, et non la dernière.
 - Le CNN se trompe plus souvent sur les avis négatifs (1 753 pris pour positifs) que sur les positifs (1 287 pris pour négatifs).
@@ -295,7 +295,7 @@ Pas de matrice de confusion : le modèle produit une phrase entière, et plusieu
 - Le BLEU est de 63,9 sur le train et de 42,3 sur le test : le modèle surapprend nettement.
 - La perte de validation ne baisse presque plus après l'époque 11, alors que celle du train continue de baisser.
 - L'époque gardée est la dernière autorisée (15). Un entraînement plus long pourrait donc gagner encore un peu.
-- Le BLEU passe de 48,6 pour 2 à 6 mots à 32,6 pour 9 ou 10 mots. Sans attention, toute la phrase doit tenir dans un seul vecteur : c'est la limite du Seq2Seq vue en cours.
+- Le BLEU passe de 48,6 pour 2 à 6 mots à 32,6 pour 9 ou 10 mots. Sans attention, toute la phrase doit tenir dans un seul vecteur : c'est la limite d'un Seq2Seq simple.
 
 ## Génération de texte
 

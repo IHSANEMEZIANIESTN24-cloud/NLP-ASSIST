@@ -30,7 +30,7 @@ export function setDocument(doc: Doc | null) {
   listeners.forEach((l) => l());
 }
 
-/** Document courant, partagé par tous les chapitres. */
+/** Document courant, partagé par toutes les pages. */
 export function useDocument(): Doc | null {
   return useSyncExternalStore(
     (l) => {

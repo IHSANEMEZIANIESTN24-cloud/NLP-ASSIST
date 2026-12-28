@@ -1,9 +1,9 @@
-import { Constituents, Dependencies, Entities, Matchers, Pipeline, Stems, Tags, Tokens } from "@/components/chapter2";
+import { Constituents, Dependencies, Entities, Matchers, Pipeline, Stems, Tags, Tokens } from "@/components/preprocessing";
 import { Chapter } from "@/components/ui";
 
 export default function Page() {
   return (
-    <Chapter title="Prétraitement des données textuelles" intro="Chapitre 2. Passer d’un texte brut à une forme que l’on peut analyser."
+    <Chapter title="Prétraitement des données textuelles" intro="Passer d’un texte brut à une forme que l’on peut analyser."
       notions={[
         { id: "pipeline", title: "Normalisation", view: <Pipeline /> },
         { id: "tokens", title: "Tokenisation et phrases", view: <Tokens /> },

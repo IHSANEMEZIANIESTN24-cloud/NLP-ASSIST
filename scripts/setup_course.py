@@ -1,4 +1,4 @@
-"""Télécharge les données et les modèles de langue du cours (environ 500 Mo).
+"""Télécharge les données et les modèles de langue (environ 500 Mo).
 
     python scripts/setup_course.py
 

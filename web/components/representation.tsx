@@ -53,12 +53,12 @@ export function TfIdf() {
       <Method id="tfidf" />
       <TextForm value={text} onChange={setText} busy={busy} action="Calculer le TF-IDF" label="Corpus, une phrase par ligne" rows={6}
         onRun={() => go(text)} />
-      <p className="examples"><Example text="Le chat dort, le chat mange, le chien dort" busy={busy} onPick={(t) => { const c = `${t}\nLe chien mange`; setText(c); setDoc("0"); go(c); }}>Exemple de TF du cours</Example></p>
+      <p className="examples"><Example text="Le chat dort, le chat mange, le chien dort" busy={busy} onPick={(t) => { const c = `${t}\nLe chien mange`; setText(c); setDoc("0"); go(c); }}>Exemple de calcul du TF</Example></p>
       <Failure text={error} />
       {data && view && (
         <>
           <div className="options">
-            <Select label="Calcul" value={mode} onChange={setMode} options={[["manual", "À la main, comme dans le cours"], ["sklearn", "TfidfVectorizer"]]} />
+            <Select label="Calcul" value={mode} onChange={setMode} options={[["manual", "À la main"], ["sklearn", "TfidfVectorizer"]]} />
             <Select label="Document" value={String(row)} onChange={setDoc} options={short(docs).map((d, i) => [String(i), d] as const)} />
           </div>
           <h3>Mots les plus importants de ce document</h3>
@@ -69,7 +69,7 @@ export function TfIdf() {
           <h3>Matrice complète</h3>
           <Matrix corner="Document" columns={view.vocab} rows={mode === "manual" ? [...short(docs), "IDF"] : short(docs)}
             data={mode === "manual" ? [...view.matrix, data.idf] : view.matrix} digits={3} />
-          <Note>TfidfVectorizer suit une variante du calcul du cours : ses valeurs sont donc différentes.</Note>
+          <Note>TfidfVectorizer suit une variante du calcul à la main : ses valeurs sont donc différentes.</Note>
         </>
       )}
     </>
@@ -90,7 +90,7 @@ export function Word2VecStep() {
   const names = (ids: number[]) => data ? ids.map((i) => `« ${data.words[i]} »`).join(" et ") : "";
   return (
     <>
-      <Lead>Une prédiction de Word2Vec avec les petites matrices du cours, pour la phrase « je mange pomme » et une fenêtre de 1.</Lead>
+      <Lead>Une prédiction de Word2Vec avec de petites matrices, pour la phrase « je mange pomme » et une fenêtre de 1.</Lead>
       <Method id="word2vec_step" />
       <form className="form" onSubmit={(e) => { e.preventDefault(); setRan(mode); run("word2vec-step", { mode, center: Number(center) }); }}>
         <div className="options">
@@ -129,7 +129,7 @@ export function Cooccurrence() {
   const row = data ? Math.min(Number(word), data.vocab.length - 1) : 0;
   return (
     <>
-      <Lead>GloVe commence par compter les mots qui apparaissent près les uns des autres. Ici, avec la phrase du cours.</Lead>
+      <Lead>GloVe commence par compter les mots qui apparaissent près les uns des autres. Ici, avec une phrase courte.</Lead>
       <Method id="cooccurrence" />
       <TextForm value={text} onChange={setText} busy={busy} action="Compter" label="Corpus, une phrase par ligne" onRun={() => run("cooccurrence", { docs: split(text), window })}>
         <Range label="Fenêtre" value={window} min={1} max={5} onChange={setWindow} />

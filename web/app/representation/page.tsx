@@ -1,9 +1,9 @@
-import { Bow, Cooccurrence, Embeddings, Neighbours, Similarity, TfIdf, Word2VecStep } from "@/components/chapter3";
+import { Bow, Cooccurrence, Embeddings, Neighbours, Similarity, TfIdf, Word2VecStep } from "@/components/representation";
 import { Chapter } from "@/components/ui";
 
 export default function Page() {
   return (
-    <Chapter title="Représentation du texte" intro="Chapitre 3. Transformer des mots en nombres, puis mesurer leur ressemblance."
+    <Chapter title="Représentation du texte" intro="Transformer des mots en nombres, puis mesurer leur ressemblance."
       notions={[
         { id: "bow", title: "Sac de mots et N-grams", view: <Bow /> },
         { id: "tfidf", title: "TF-IDF", view: <TfIdf /> },

@@ -5,7 +5,7 @@ import { excerpt, isArabic, useDocument } from "@/lib/document";
 
 export type Notion = { id: string; title: string; view: ReactNode };
 
-/** Page d'un chapitre : la liste des notions à gauche, la notion choisie à droite. */
+/** Page de l'atelier : la liste des notions à gauche, la notion choisie à droite. */
 export function Chapter({ title, intro, notions }: { title: string; intro: string; notions: Notion[] }) {
   const [current, setCurrent] = useState(notions[0].id);
   return (
@@ -14,7 +14,7 @@ export function Chapter({ title, intro, notions }: { title: string; intro: strin
         <h1>{title}</h1>
         <p>{intro}</p>
       </header>
-      <nav className="notions" aria-label="Notions du chapitre">
+      <nav className="notions" aria-label="Notions de la page">
         {notions.map((n) => (
           <button key={n.id} type="button" aria-current={n.id === current} onClick={() => setCurrent(n.id)}>
             {n.title}
@@ -185,7 +185,7 @@ const NAMES: Record<string, string> = {
   TIME: "heure", MONEY: "monnaie", MISC: "divers",
 };
 
-/** Entité surlignée, avec les couleurs du cours. */
+/** Entité surlignée, avec une couleur par type. */
 export function Entity({ text, label }: { text: string; label: string }) {
   return <mark className={`ent ${KINDS[label] ?? "misc"}`}>{text}<small>{NAMES[label] ?? label}</small></mark>;
 }

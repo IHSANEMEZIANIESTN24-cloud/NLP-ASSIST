@@ -25,7 +25,7 @@ export function Sentiment() {
       <TextForm value={text} onChange={setText} busy={busy} action="Analyser l’avis" label="Critique de film" onRun={() => run("sentiment", { text })} />
       <p className="examples">
         <Example text="Ce plat de clichés est interminable. Quel ennui, je suis sorti avant la fin." busy={busy} onPick={pick}>Avis négatif</Example>
-        <Example text="Le film que mon frère m’avait conseillé la semaine dernière était décevant." busy={busy} onPick={pick}>Exemple du cours</Example>
+        <Example text="Le film que mon frère m’avait conseillé la semaine dernière était décevant." busy={busy} onPick={pick}>Avis nuancé</Example>
         <Example text="This movie is not good at all, the plot is boring and the acting is terrible." busy={busy} onPick={pick}>En anglais</Example>
       </p>
       <Failure text={error} />

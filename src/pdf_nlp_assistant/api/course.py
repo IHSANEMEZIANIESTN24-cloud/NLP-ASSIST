@@ -176,7 +176,7 @@ def extract(request: Request, file: UploadFile) -> dict[str, Any]:
     }
 
 
-# ------------------------------------------------------------------ Chapitre 1
+# ------------------------------------------------------------------ Introduction
 @router.post("/eliza")
 def eliza(body: MessageIn) -> dict[str, Any]:
     return intro.eliza(body.text)
@@ -187,7 +187,7 @@ def regex(body: MessageIn) -> dict[str, Any]:
     return intro.regex_demo(body.text)
 
 
-# ------------------------------------------------------------------ Chapitre 2
+# ------------------------------------------------------------------ Prétraitement
 @router.post("/analyze")
 @guarded
 def analyze(body: TextIn) -> dict[str, Any]:
@@ -233,7 +233,7 @@ def constituency(body: SentenceIn) -> dict[str, Any]:
     return prep.constituency(body.sentence)
 
 
-# ------------------------------------------------------------------ Chapitre 3
+# ------------------------------------------------------------------ Représentation
 @router.post("/bow")
 @guarded
 def bow(body: DocsIn) -> dict[str, Any]:
@@ -309,7 +309,7 @@ def summary(body: SummaryIn) -> dict[str, Any]:
     return {"total": len(sentences), "sentences": vectors.summarize(sentences, body.count)}
 
 
-# ------------------------------------------------------------------ Chapitre 4
+# ------------------------------------------------------------------ Deep Learning
 @router.post("/sentiment")
 @guarded
 def sentiment(body: TextIn) -> dict[str, Any]:

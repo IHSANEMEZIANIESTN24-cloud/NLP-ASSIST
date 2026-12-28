@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useState } from "react";
-import { MODEL_NAMES } from "@/components/chapter4";
+import { MODEL_NAMES } from "@/components/deep-learning";
 import { Confusion, LineChart } from "@/components/charts";
 import { Method } from "@/components/method";
 import { Bars, Chapter, Failure, Note, type Notion, Table } from "@/components/ui";

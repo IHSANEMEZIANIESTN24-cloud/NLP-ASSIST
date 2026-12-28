@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { type Analysis, POS } from "@/components/chapter2";
+import { type Analysis, POS } from "@/components/preprocessing";
 import { Example, Failure, Lead, Note, Table, TextForm } from "@/components/ui";
 import { useCall } from "@/lib/api";
 
@@ -14,7 +14,7 @@ export function Overview() {
       <Table head={["", "NLU, comprendre", "NLG, produire"]} rows={[
         [<b key="b">But</b>, "Trouver le sens d’un texte.", "Écrire un texte lisible à partir de données."],
         [<b key="b">Travail</b>, "Lever les ambiguïtés sur les mots, la structure et le sens.", "Choisir le contenu, organiser les phrases, puis les écrire correctement."],
-        [<b key="b">Ici</b>, <span key="s">Sentiment et entités (<Link href="/chapitre-4">Deep Learning</Link>)</span>, <span key="s">Génération de texte et traduction (<Link href="/chapitre-4">Deep Learning</Link>)</span>],
+        [<b key="b">Ici</b>, <span key="s">Sentiment et entités (<Link href="/deep-learning">Deep Learning</Link>)</span>, <span key="s">Génération de texte et traduction (<Link href="/deep-learning">Deep Learning</Link>)</span>],
       ]} />
       <h3>Trois sortes d’ambiguïté</h3>
       <Table head={["Ambiguïté", "Ce qui est double", "Exemple"]} rows={[
@@ -69,20 +69,20 @@ export function History() {
 
 const to = (href: string, label: string) => <Link href={href}>{label}</Link>;
 const APPLICATIONS = [
-  ["Traduction automatique", "Passer un texte d’une langue à une autre.", to("/chapitre-4", "Deep Learning, Traduction Seq2Seq")],
-  ["Analyse des sentiments", "Savoir si un avis est positif ou négatif.", to("/chapitre-4", "Deep Learning, Sentiment")],
-  ["Recherche d’information et questions-réponses", "Trouver la réponse à une demande dans des documents.", <span key="s">En partie : {to("/chapitre-3", "Représentation, similarité")}</span>],
+  ["Traduction automatique", "Passer un texte d’une langue à une autre.", to("/deep-learning", "Deep Learning, Traduction Seq2Seq")],
+  ["Analyse des sentiments", "Savoir si un avis est positif ou négatif.", to("/deep-learning", "Deep Learning, Sentiment")],
+  ["Recherche d’information et questions-réponses", "Trouver la réponse à une demande dans des documents.", <span key="s">En partie : {to("/representation", "Représentation, similarité")}</span>],
   ["Résumé automatique", "Garder les points clés d’un long texte.", to("/bonus", "Bonus, Résumé")],
   ["Chatbots et assistants", "Dialoguer avec un utilisateur.", "ELIZA, dans l’onglet Évolution"],
   ["Reconnaissance et synthèse vocale", "Passer de la voix au texte, et du texte à la voix.", "Non : l’atelier traite le texte écrit"],
   ["Classification et modération", "Ranger des documents, repérer les spams ou les contenus haineux.", to("/bonus", "Bonus, Détection de spam")],
-  ["Extraction d’information (NER)", "Repérer les personnes, les lieux et les organisations.", <span key="s">{to("/chapitre-2", "Prétraitement")} et {to("/chapitre-4", "Deep Learning")}, Entités</span>],
+  ["Extraction d’information (NER)", "Repérer les personnes, les lieux et les organisations.", <span key="s">{to("/pretraitement", "Prétraitement")} et {to("/deep-learning", "Deep Learning")}, Entités</span>],
 ];
 
 export function Applications() {
   return (
     <>
-      <Lead>Les huit applications du cours, et l’endroit où les essayer dans cet atelier.</Lead>
+      <Lead>Huit applications courantes, et l’endroit où les essayer dans cet atelier.</Lead>
       <Table head={["Application", "À quoi elle sert", "Dans l’atelier"]} rows={APPLICATIONS.map(([name, use, where]) => [<b key="b">{name}</b>, use, where])} />
     </>
   );
@@ -122,7 +122,7 @@ export function Levels() {
       <TextForm value={text} onChange={setText} busy={busy} action="Analyser les niveaux" max={300} rows={2} onRun={() => run("analyze", { text })} />
       <Failure text={error} />
       {data && <Words data={data} />}
-      <Note>Pour le sens des mots, voir Word2Vec et la similarité dans <Link href="/chapitre-3">Représentation</Link>.</Note>
+      <Note>Pour le sens des mots, voir Word2Vec et la similarité dans <Link href="/representation">Représentation</Link>.</Note>
     </>
   );
 }
@@ -171,7 +171,7 @@ export function Challenges() {
       <Failure text={noisy.error ?? clean.error} />
       {noisy.data && <Words data={noisy.data} title="« dmn j v t’apl »" />}
       {clean.data && <Words data={clean.data} title="« Demain je vais t’appeler »" />}
-      {noisy.data && clean.data && <Note>En style SMS, spaCy ne retrouve ni « aller » ni « appeler ». D’où l’intérêt de la normalisation, au chapitre 2.</Note>}
+      {noisy.data && clean.data && <Note>En style SMS, spaCy ne retrouve ni « aller » ni « appeler ». D’où l’intérêt de la normalisation, dans la page Prétraitement.</Note>}
 
       <h3>Test 3 : la ponctuation change le sens</h3>
       <p>Mêmes mots, dans le même ordre. Seule la ponctuation change.</p>
@@ -199,11 +199,11 @@ function headOf(data: Analysis, word: string) {
 }
 
 const LIBRARIES = [
-  ["NLTK", "Créée en 2001 pour l’enseignement et la recherche. Outils de base : mots, lemmes, étiquettes, entités.", "Oui, chapitre 2"],
-  ["spaCy", "Rapide, faite pour les vraies applications. Modèles prêts à l’emploi, dont le français.", "Oui, chapitre 2"],
+  ["NLTK", "Créée en 2001 pour l’enseignement et la recherche. Outils de base : mots, lemmes, étiquettes, entités.", "Oui, Prétraitement"],
+  ["spaCy", "Rapide, faite pour les vraies applications. Modèles prêts à l’emploi, dont le français.", "Oui, Prétraitement"],
   ["re (regex)", "Module de Python qui cherche des motifs dans un texte.", "Oui, partout"],
   ["Stanza", "Analyse de nombreuses langues.", "Oui, pour l’arabe"],
-  ["Gensim et FastText", "Vecteurs de mots.", "Oui, chapitre 3"],
+  ["Gensim et FastText", "Vecteurs de mots.", "Oui, Représentation"],
 ];
 
 export function Libraries() {
@@ -211,9 +211,9 @@ export function Libraries() {
   const { data, error, busy, run } = useCall<{ patterns: { name: string; pattern: string; found: string[] }[]; clean: string }>();
   return (
     <>
-      <Lead>Les bibliothèques vues en cours, et celles que ce projet utilise vraiment.</Lead>
+      <Lead>Les bibliothèques que ce projet utilise.</Lead>
       <Table head={["Bibliothèque", "Rôle", "Utilisée dans l’atelier"]} rows={LIBRARIES.map(([name, role, used]) => [<b key="b">{name}</b>, role, used])} />
-      <Note>Le cours cite aussi TextBlob, Textacy, VADER, AllenNLP, Pattern, PyNLPl, Hugging Face Transformers, Flair et Polyglot. L’atelier ne s’en sert pas.</Note>
+      <Note>Il existe aussi TextBlob, Textacy, VADER, AllenNLP, Pattern, PyNLPl, Hugging Face Transformers, Flair et Polyglot. L’atelier ne s’en sert pas.</Note>
       <h3>Expressions régulières</h3>
       <p>Une expression régulière décrit la forme d’un texte. Par exemple « trois chiffres, un tiret, trois chiffres, un tiret, quatre chiffres » pour un numéro de téléphone.</p>
       <TextForm value={text} onChange={setText} busy={busy} action="Extraire et nettoyer" max={1000} rows={3} onRun={() => run("regex", { text })} />

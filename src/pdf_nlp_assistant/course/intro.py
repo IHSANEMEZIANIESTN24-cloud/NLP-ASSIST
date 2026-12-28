@@ -1,4 +1,4 @@
-"""Chapitre 1 : un petit ELIZA à base de règles et le module ``re``."""
+"""Un petit ELIZA à base de règles et le module ``re``."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def eliza(message: str) -> dict:
 
 
 PATTERNS = [
-    ("Téléphone (exemple du cours)", r"\d{3}-\d{3}-\d{4}"),
+    ("Téléphone (3-3-4 chiffres)", r"\d{3}-\d{3}-\d{4}"),
     ("Adresse e-mail", r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"),
     ("Date", r"\b\d{1,2}/\d{1,2}/\d{4}\b"),
     ("Code postal", r"\b\d{5}\b"),

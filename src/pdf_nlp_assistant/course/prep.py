@@ -1,4 +1,4 @@
-"""Chapitre 2 : prétraitement des données textuelles."""
+"""Prétraitement des données textuelles."""
 
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def normalize_steps(
     abbreviations: bool = True, mask_numbers: bool = False, stopwords: bool = True,
     custom_stopwords: list[str] | None = None, min_length: int = 0, final: str = "none",
 ) -> dict:
-    """Applique les étapes du cours une par une et garde le résultat de chacune."""
+    """Applique les étapes une par une et garde le résultat de chacune."""
     steps = [{"name": "Texte brut", "text": text}]
 
     def add(name: str, value: str) -> None:
@@ -132,7 +132,7 @@ def normalize_steps(
 
 @Language.component("colon_sentence_boundary")
 def colon_sentence_boundary(doc):
-    """Exercice du cours : « : » ou « ; » suivi d'un espace et d'une majuscule termine une phrase."""
+    """Règle ajoutée : « : » ou « ; » suivi d'un espace et d'une majuscule termine une phrase."""
     for token, following in zip(doc, doc[1:]):
         if token.text in {":", ";"} and token.whitespace_ and following.text[0].isupper():
             following.is_sent_start = True
@@ -147,7 +147,7 @@ def get_colon_nlp(lang: str):
 
 
 def special_sentences(text: str, lang: str) -> dict:
-    """Les deux exercices de segmentation du cours, selon la langue."""
+    """Les deux règles de segmentation, selon la langue."""
     if lang == "ar":
         return {
             "naive": [s for s in re.split(r"(?<=[.!?؟])\s+", text.strip()) if s],
@@ -158,7 +158,7 @@ def special_sentences(text: str, lang: str) -> dict:
 
 
 def nltk_analysis(text: str) -> dict:
-    """POS et entités avec NLTK, comme dans le cours. Ces modèles n'existent qu'en anglais."""
+    """POS et entités avec NLTK. Ces modèles n'existent qu'en anglais."""
     try:
         tagged = [nltk.pos_tag(nltk.word_tokenize(s)) for s in nltk.sent_tokenize(text)]
         trees = [nltk.ne_chunk(t) for t in tagged]
@@ -254,7 +254,7 @@ def _analyze_ar(text: str) -> dict:
 
 
 def match(text: str, lang: str, kind: str, phrases: list[str] | None = None) -> dict:
-    """Les trois matchers de spaCy vus en cours."""
+    """Les trois matchers de spaCy."""
     nlp = get_nlp(lang)
     doc = nlp(text)
     if kind == "phrase":
@@ -276,7 +276,7 @@ def match(text: str, lang: str, kind: str, phrases: list[str] | None = None) -> 
         }
     else:
         matcher = Matcher(nlp.vocab)
-        if lang == "ar":  # exemple du cours : formes du verbe « écrire »
+        if lang == "ar":  # exemple : formes du verbe « écrire »
             forms = ["كتب", "كتبت", "أكتب", "تكتب", "نكتب", "يكتب", "يكتبون", "كتبنا", "كاتبة"]
             matcher.add("KATABA", [[{"TEXT": {"IN": forms}}]])
             rule = "Formes du verbe كتب (écrire)"

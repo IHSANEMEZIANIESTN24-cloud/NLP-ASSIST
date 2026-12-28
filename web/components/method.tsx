@@ -2,7 +2,7 @@ type Line = { name: string; text?: string; code?: string };
 
 /* Le principe de chaque notion, avec des mots et sans formule. */
 const METHODS = {
-  /* ---------- chapitre 2 */
+  /* ---------- prétraitement */
   pipeline: [
     { name: "Ordre", text: "texte brut → abréviations → emojis → nombres → minuscules → ponctuation → tokens → mots vides → stemming ou lemmatisation" },
     { name: "Filtrage", text: "On retire les mots vides et, si vous le demandez, les mots trop courts. Les nombres peuvent être remplacés par <NUM>." },
@@ -42,7 +42,7 @@ const METHODS = {
   matcher_dependency: [
     { name: "En bref", text: "Cherche un verbe et son sujet en suivant l’arbre de dépendances : les deux mots peuvent être éloignés dans la phrase." },
   ],
-  /* ---------- chapitre 3 */
+  /* ---------- représentation */
   bow: [
     { name: "Sac de mots", text: "On compte combien de fois chaque mot du vocabulaire apparaît dans le document." },
     { name: "N-gram", text: "On compte des groupes de mots qui se suivent : par deux, « pomme rouge » ; par trois, « une pomme rouge »." },
@@ -83,7 +83,7 @@ const METHODS = {
   similarity: [
     { name: "Lecture du score", text: "Proche de 1 : très semblables. Proche de 0 : peu de rapport. Proche de −1 : opposés." },
   ],
-  /* ---------- chapitre 4 */
+  /* ---------- deep learning */
   sentiment: [
     { name: "CNN", text: "Des filtres glissent sur 2, 3 ou 4 mots à la fois et repèrent des expressions comme « très bon ». On garde le signal le plus fort de chaque filtre." },
     { name: "RNN simple", text: "Lit les mots un par un et garde une mémoire. Il oublie vite le début d’un long texte." },

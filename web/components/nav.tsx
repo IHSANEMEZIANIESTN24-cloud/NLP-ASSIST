@@ -6,8 +6,8 @@ import { REPO, STATIC } from "@/lib/api";
 import { useDocument } from "@/lib/document";
 
 const PAGES = [
-  ["/", "Document"], ["/chapitre-1", "Introduction"], ["/chapitre-2", "Prétraitement"], ["/chapitre-3", "Représentation"],
-  ["/chapitre-4", "Deep Learning"], ["/bonus", "Bonus"], ["/resultats", "Résultats"],
+  ["/", "Document"], ["/introduction", "Introduction"], ["/pretraitement", "Prétraitement"], ["/representation", "Représentation"],
+  ["/deep-learning", "Deep Learning"], ["/bonus", "Bonus"], ["/resultats", "Résultats"],
 ] as const;
 
 export function Nav() {

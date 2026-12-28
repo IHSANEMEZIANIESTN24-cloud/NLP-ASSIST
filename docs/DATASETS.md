@@ -4,15 +4,15 @@ Tous les chiffres ont été mesurés sur les fichiers de `DATASETS/`. Le script 
 
 | Dataset | Utilisé pour | Langue | Train | Validation | Test | Taille |
 |---|---|---|---|---|---|---|
-| IMDB | Sentiment (ch. 4) | anglais | 25 000 | prise dans le train | 25 000 | 41 Mo |
-| Allociné | Sentiment (ch. 4), vecteurs de mots (ch. 3) | français | 160 000 | prise dans le train | 20 000 | 75 Mo |
-| WikiANN | Entités nommées (ch. 4) | fr, en, ar | 20 000 par langue | 10 000 par langue | 10 000 par langue | 8 Mo |
-| Tatoeba (`fra-eng`) | Traduction Seq2Seq (ch. 4) | en → fr | 167 130 paires en tout | | | 3 Mo |
-| Trois romans de Jules Verne | Génération de texte (ch. 4) | français | 338 417 tokens | | | 2 Mo |
-| SMS Spam Collection | Spam, TP1 ex. 2 | anglais | 5 574 en tout | | | 0,4 Mo |
-| CNN / DailyMail, partie test | TP1 ex. 1 | anglais | 11 490 articles | | | 30 Mo |
-| DrugProt | TP1 ex. 3 | anglais | 3 500 résumés | | | 7 Mo |
-| Tweets du support client | TP1 ex. 3 | surtout anglais | 2 000 conversations | | | 1 Mo |
+| IMDB | Sentiment | anglais | 25 000 | prise dans le train | 25 000 | 41 Mo |
+| Allociné | Sentiment, vecteurs de mots | français | 160 000 | prise dans le train | 20 000 | 75 Mo |
+| WikiANN | Entités nommées | fr, en, ar | 20 000 par langue | 10 000 par langue | 10 000 par langue | 8 Mo |
+| Tatoeba (`fra-eng`) | Traduction Seq2Seq | en → fr | 167 130 paires en tout | | | 3 Mo |
+| Trois romans de Jules Verne | Génération de texte | français | 338 417 tokens | | | 2 Mo |
+| SMS Spam Collection | Spam, prétraitement | anglais | 5 574 en tout | | | 0,4 Mo |
+| CNN / DailyMail, partie test | Prétraitement | anglais | 11 490 articles | | | 30 Mo |
+| DrugProt | Prétraitement | anglais | 3 500 résumés | | | 7 Mo |
+| Tweets du support client | Prétraitement | surtout anglais | 2 000 conversations | | | 1 Mo |
 
 ## Classes
 
@@ -45,12 +45,11 @@ Les modifications faites pour chaque cas d'usage (nettoyage, découpage, vocabul
 
 Aucune fusion entre datasets : les tâches et les étiquettes sont différentes. Pour WikiANN, les trois langues sont entraînées ensemble, car elles ont les mêmes étiquettes BIO.
 
-## Différences avec l'énoncé du TP1
+## Corpus de prétraitement
 
-- **`SPAM_Data.csv` :** l'énoncé ne donne pas de lien. Nous utilisons la SMS Spam Collection, dont les premiers messages sont ceux de l'exemple de l'énoncé.
-- **CNN stories :** nous prenons la partie test du corpus, où les articles sont déjà séparés de leurs résumés.
-- **`twcs.csv` :** un échantillon de 2 000 conversations remplace le fichier complet.
-- **DrugProt :** même contenu, au format Parquet.
+- **CNN / DailyMail :** nous prenons la partie test du corpus, où les articles sont déjà séparés de leurs résumés.
+- **Tweets :** un échantillon de 2 000 conversations remplace le fichier complet.
+- **DrugProt :** même contenu que l'original, au format Parquet.
 
 ## Limites
 

@@ -1,4 +1,4 @@
-"""Exemples chiffrés du cours : les réponses attendues viennent des diapositives."""
+"""Exemples chiffrés : les réponses attendues sont connues d'avance."""
 
 import math
 
@@ -12,7 +12,7 @@ from pdf_nlp_assistant.course.train import pad, sentiment_ids, spans
 needs = lambda name: pytest.mark.skipif(not infer.status()[name], reason=f"modèle {name} non entraîné")
 
 
-# Chapitre 1
+# Introduction
 def test_eliza_gives_the_answer_of_the_course():
     assert intro.eliza("Mon ami dit que je suis triste.")["answer"] == "Pourquoi votre ami dit-il que vous êtes triste ?"
     assert intro.eliza("Je suis fatigué parce que j’ai trop de travail !")["answer"] == \
@@ -39,7 +39,7 @@ def test_typographic_apostrophe_is_read_like_a_straight_one():
     assert [t["pos"] for t in prep.analyze(body.text, "fr")["tokens"]][:4] == ["DET", "NOUN", "ADP", "PROPN"]
 
 
-# Chapitre 2
+# Prétraitement
 def test_tokenizers_split_units_differently():
     out = prep.compare_tokenizers("A 5km NYC cab ride costs $10.30", "en")
     assert out["nltk"] == ["A", "5km", "NYC", "cab", "ride", "costs", "$", "10.30"]
@@ -105,7 +105,7 @@ def test_arabic_matcher_from_course():
     assert [m["text"] for m in out["matches"]] == ["أكتب", "كتب"]
 
 
-# Chapitre 3
+# Représentation
 def test_bag_of_words_equals_sklearn():
     vocab, matrix = vectors.bag_of_words(vectors.COURSE_CORPUS)
     assert len(vocab) == 14
@@ -171,7 +171,7 @@ def test_cosine():
     assert vectors.cosine([1, 0], [-1, 0]) == -1
 
 
-# Chapitre 4
+# Deep Learning
 def test_bio_spans():
     assert spans(["B-LOC", "I-LOC", "I-LOC", "O", "B-LOC", "B-LOC"]) == {(0, 3, "LOC"), (4, 5, "LOC"), (5, 6, "LOC")}
 

@@ -1,4 +1,4 @@
-"""Entraînement des modèles du cours.
+"""Entraînement des modèles.
 
     python -m pdf_nlp_assistant.course.train spam sentiment-en sentiment-fr ner generation seq2seq vectors
 

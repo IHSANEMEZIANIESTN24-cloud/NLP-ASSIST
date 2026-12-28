@@ -1,4 +1,4 @@
-"""Chapitre 3 : représentation du texte et similarité."""
+"""Représentation du texte et similarité."""
 
 from __future__ import annotations
 
@@ -31,14 +31,14 @@ def bag_of_words(docs: list[str], n_min: int = 1, n_max: int = 1) -> tuple[list[
 
 
 def term_frequency(doc: str) -> dict[str, dict[str, float]]:
-    """Les trois variantes du cours : brute, normalisée, logarithmique (log base 10)."""
+    """Les trois variantes : brute, normalisée, logarithmique (log base 10)."""
     counts = Counter(tokenize(doc))
     total = sum(counts.values())
     return {w: {"raw": c, "normalized": c / total, "log": 1 + math.log10(c)} for w, c in counts.items()}
 
 
 def tfidf_manual(docs: list[str]) -> tuple[list[str], list[float], list[list[float]]]:
-    """TF normalisée × log10(N / nt), comme dans le cours, sans lissage."""
+    """TF normalisée × log10(N / nt), sans lissage."""
     vocab, matrix = bag_of_words(docs)
     counts = np.array(matrix, dtype=float).reshape(len(docs), len(vocab))
     idf = np.log10(len(docs) / np.maximum((counts > 0).sum(axis=0), 1))
@@ -54,7 +54,7 @@ def sklearn_matrix(docs: list[str], kind: str, n_min: int = 1, n_max: int = 1) -
 
 
 def cooccurrence(sentences: list[list[str]], window: int = 2, by_distance: bool = False) -> tuple[list[str], np.ndarray]:
-    """Matrice X de GloVe. ``by_distance`` ajoute 1/distance, comme le code du cours."""
+    """Matrice X de GloVe. ``by_distance`` ajoute 1/distance."""
     vocab = list(dict.fromkeys(w for s in sentences for w in s))
     index = {w: i for i, w in enumerate(vocab)}
     x = np.zeros((len(vocab), len(vocab)))
@@ -71,7 +71,7 @@ def cooccurrence_probabilities(x: np.ndarray) -> np.ndarray:
     return x / np.maximum(x.sum(axis=1, keepdims=True), 1e-12)
 
 
-# Matrices W et W' de l'exemple chiffré du cours : phrase « je mange pomme », fenêtre 1
+# Matrices W et W' de l'exemple chiffré : phrase « je mange pomme », fenêtre 1
 WORD2VEC_WORDS = ["je", "mange", "pomme"]
 WORD2VEC_WEIGHTS = {
     "cbow": ([[0.1, 0.0], [0.0, 0.1], [0.2, 0.2]], [[0.1, 0.0, 0.2], [0.0, 0.1, 0.1]]),

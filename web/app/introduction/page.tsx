@@ -1,9 +1,9 @@
-import { Applications, Challenges, History, Levels, Libraries, Overview } from "@/components/chapter1";
+import { Applications, Challenges, History, Levels, Libraries, Overview } from "@/components/introduction";
 import { Chapter } from "@/components/ui";
 
 export default function Page() {
   return (
-    <Chapter title="Introduction au NLP" intro="Chapitre 1. Ce qu’est le traitement du langage naturel, à quoi il sert et pourquoi il est difficile."
+    <Chapter title="Introduction au NLP" intro="Ce qu’est le traitement du langage naturel, à quoi il sert et pourquoi il est difficile."
       notions={[
         { id: "overview", title: "Le NLP en bref", view: <Overview /> },
         { id: "history", title: "Évolution et ELIZA", view: <History /> },

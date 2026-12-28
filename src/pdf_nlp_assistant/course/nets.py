@@ -1,4 +1,4 @@
-"""Chapitre 4 : architectures du cours, en PyTorch."""
+"""Architectures des réseaux de neurones, en PyTorch."""
 
 from __future__ import annotations
 
