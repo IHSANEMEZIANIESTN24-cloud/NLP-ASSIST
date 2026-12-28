@@ -1,0 +1,311 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\usepackage[french]{babel}
+\frenchsetup{og=«,fg=»,StandardLists=true}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{array,booktabs}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{images/}}
+\definecolor{stylo}{HTML}{174A8E}
+\definecolor{marqueur}{HTML}{FFE45C}
+\definecolor{gris}{HTML}{566074}
+\titleformat{\section}{\Large\bfseries\color{stylo}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{4pt}
+\captionsetup{font=small,labelfont={bf,color=stylo},skip=5pt}
+\addto\captionsfrench{\def\tablename{Tableau}}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{10pt plus 3pt minus 3pt}
+\setlength{\intextsep}{8pt plus 3pt minus 3pt}
+\setlength{\floatsep}{8pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{\dimexpr#1\linewidth-2\tabcolsep\relax}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{\dimexpr#1\linewidth-2\tabcolsep\relax}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Atelier TLN}
+\fancyhead[R]{\small\color{gris}Annexe technique et questions}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\usepackage{amsmath}
+\setcounter{tocdepth}{1}
+\newcounter{q}
+\newcommand{\Q}[1]{\par\addvspace{9pt}\refstepcounter{q}\pagebreak[2]\noindent{\bfseries\color{stylo}\theq. #1}\par\nopagebreak\vspace{-2pt}}
+\newcommand{\themeq}[1]{\subsection*{#1}}
+\hypersetup{pdftitle={Atelier TLN : annexe technique et questions possibles},pdfauthor={Fatima LAHRAOUI, Ihsane MEZIANI}}
+\begin{document}
+{\color{gris}Projet de groupe, module Machine Learning, 2026/2027}\par
+{\fontsize{24}{30}\selectfont\bfseries Atelier \setlength{\fboxsep}{4pt}\colorbox{marqueur}{TLN}\par}
+{\Large Annexe technique et questions possibles\par}
+{\color{gris}Fatima LAHRAOUI et Ihsane MEZIANI}
+
+Ce document complète le rapport. La première partie donne les détails techniques : architecture, réglages, formules et chiffres à retenir. La seconde répond aux questions que le projet peut soulever.
+
+\tableofcontents
+
+\section{Chiffres à retenir}
+\begin{center}\small
+\begin{tabular}{@{}L{0.24}L{0.27}L{0.24}L{0.25}@{}}
+\toprule
+\textbf{Tâche} & \textbf{Meilleur modèle} & \textbf{Score sur le test} & \textbf{À comparer à}\\\midrule
+Sentiment, anglais & CNN & 87,7~\% d'exactitude & 50~\% au hasard\\
+Sentiment, français & GRU & 94,9~\% d'exactitude & 50~\% au hasard\\
+Entités, fr + en + ar & Bi-LSTM-CRF & 80,4~\% de F1 & 74,7~\% sans CRF\\
+Spam & SVM linéaire & 94,5~\% de F1 & 92,6~\% (Naive Bayes)\\
+Traduction en $\to$ fr & Seq2Seq LSTM & BLEU de 42,3 & 63,9 sur le train\\
+Génération & LSTM & perplexité de 81,9 & 34,7 sur le train\\
+\bottomrule
+\end{tabular}
+\end{center}
+Nous avons entraîné 20 modèles : 9 pour le sentiment, 2 pour les entités, 3 pour le spam, 4 modèles de vecteurs, 1 pour la traduction et 1 pour la génération. L'ensemble a pris environ 1 h 50 sur une carte RTX 4070 portable.
+
+\section{Architecture de l'application}
+\begin{itemize}
+\item \textbf{Interface :} Next.js 16 et React 19, sur le port 3100. Le navigateur ne parle qu'à Next.js, qui transmet les demandes à l'API.
+\item \textbf{API :} FastAPI, sur le port 8000, accessible seulement depuis l'ordinateur (127.0.0.1). Pydantic vérifie chaque entrée.
+\item \textbf{Calculs :} PyTorch pour les réseaux, scikit-learn pour le spam et le TF-IDF, gensim pour Word2Vec et FastText, spaCy, Stanza et NLTK pour l'analyse linguistique.
+\item \textbf{Modèles :} entraînés sur carte graphique, puis utilisés sur le processeur. Chaque modèle est chargé au premier appel et reste en mémoire.
+\end{itemize}
+\textbf{Trajet d'un PDF.} Le fichier est envoyé à l'API, qui vérifie sa taille (50 Mo au plus) et sa signature \texttt{\%PDF}. Le texte est extrait avec pdfplumber, sur 100 pages au plus, et limité à 50~000 caractères. Pour l'arabe, nous comparons avec la lecture de pypdf et gardons celle où les mots sont dans le bon sens. Le fichier temporaire est ensuite supprimé.
+
+\textbf{Détection de la langue.} S'il y a plus de lettres arabes que de lettres latines, le texte est arabe. Sinon, nous comptons les mots vides français et anglais, et la langue qui en a le plus l'emporte.
+
+\textbf{Erreurs.} L'API renvoie un message clair avec un code HTTP : 413 (fichier trop gros), 415 (pas un PDF), 422 (texte refusé ou PDF illisible), 503 (modèle absent).
+
+\section{Réseaux de neurones}
+\subsection{Architectures et tailles}
+\begin{center}\small
+\begin{tabular}{@{}L{0.17}L{0.62}R{0.21}@{}}
+\toprule
+\textbf{Modèle} & \textbf{Couches} & \textbf{Paramètres}\\\midrule
+CNN & Embedding 128 $\to$ convolutions de 2, 3 et 4 mots (100 filtres chacune) $\to$ ReLU $\to$ max $\to$ Dense & 2~676~057\\
+RNN simple & Embedding 128 $\to$ RNN 128 $\to$ Dense & 2~593~409\\
+LSTM & Embedding 128 $\to$ LSTM 128 $\to$ Dense & 2~692~481\\
+GRU & Embedding 128 $\to$ GRU 128 $\to$ Dense & 2~659~457\\
+Bi-LSTM-CRF & Mots 128 + caractères (32 $\to$ 64 filtres) $\to$ LSTM 160 par sens $\to$ Dense 7 $\to$ CRF & 3~592~422\\
+Génération & Embedding 256 $\to$ LSTM 256 $\to$ Dense 11~379 & 6~363~763\\
+Seq2Seq & Embedding 256 $\to$ LSTM 512 $\to$ Embedding 256 + LSTM 512 $\to$ Dense 14~350 & 16~453~902\\
+\bottomrule
+\end{tabular}
+\end{center}
+Pour le sentiment, plus de 95~\% des paramètres sont dans l'embedding : $20\,002 \times 128 = 2\,560\,256$. La couche LSTM en a seulement $4 \times (128 \times 128 + 128 \times 128 + 2 \times 128) = 132\,096$. Le CRF ajoute 63 paramètres : $7 \times 7$ transitions, 7 scores de début et 7 de fin.
+
+\subsection{Réglages}
+\begin{center}\small
+\begin{tabular}{@{}L{0.25}L{0.19}L{0.19}L{0.185}L{0.185}@{}}
+\toprule
+\textbf{Réglage} & \textbf{Sentiment} & \textbf{Entités} & \textbf{Génération} & \textbf{Traduction}\\\midrule
+Optimiseur & Adam 0,001 (RNN : 0,0005) & Adam 0,001 & Adam 0,002 & Adam 0,001\\
+Taille du lot & 64 & 64 & 32 & 128\\
+Dropout & 0,5 & 0,5 & 0,5 & 0,3\\
+Limite du gradient & 1,0 & 5,0 & 0,5 & 1,0\\
+Époques, maximum & 12 & 12 & 30 & 15\\
+Patience & 2 & 2 & 3 & 2\\
+Critère d'arrêt & exactitude & F1 par entité & perte & BLEU\\
+\bottomrule
+\end{tabular}
+\end{center}
+Le critère est toujours mesuré sur la validation. Les textes de longueur proche sont mis dans le même lot, pour limiter les zéros ajoutés. La graine aléatoire est 42.
+
+\subsection{Formules des cellules}
+Le \textbf{RNN simple} mélange le mot $x_t$ et la mémoire précédente : $h_t = \tanh(W x_t + U h_{t-1} + b)$.
+
+Le \textbf{LSTM} a trois portes, entre 0 et 1 : oubli $f_t$, entrée $i_t$ et sortie $o_t$. Chacune vaut $\sigma(W x_t + U h_{t-1} + b)$, avec ses propres poids. Le candidat est $\tilde c_t = \tanh(W_c x_t + U_c h_{t-1} + b_c)$.
+\[ c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t \qquad\qquad h_t = o_t \odot \tanh(c_t) \]
+Le \textbf{GRU} a deux portes et une seule mémoire : $h_t = z_t \odot h_{t-1} + (1 - z_t) \odot \tilde h_t$. La porte $z_t$ dit combien garder du passé.
+
+\subsection{CRF et Viterbi}
+Le CRF note une suite d'étiquettes entière $y$. $E$ contient les scores du Bi-LSTM, $T$ les scores de passage d'une étiquette à la suivante.
+\[ s(x,y) = \sum_t E_{t,y_t} + \sum_t T_{y_{t-1},y_t} \qquad\qquad \text{perte} = \log \sum_{y'} e^{s(x,y')} - s(x,y) \]
+S'y ajoutent un score de début et un score de fin. La somme sur toutes les suites se calcule avec l'algorithme \emph{forward}, et la meilleure suite avec l'algorithme de \textbf{Viterbi}. Nous interdisons 15 transitions sur 49, comme O $\to$ I-LOC, en leur donnant le score $-10\,000$. Une phrase ne peut pas non plus commencer par une étiquette I.
+
+\section{Représentation du texte}
+\subsection{TF-IDF : notre calcul et celui de scikit-learn}
+\[ \text{nous : } \frac{n_{t,d}}{\sum_k n_{k,d}} \times \log_{10}\frac{N}{n_t} \qquad\qquad \text{scikit-learn : } n_{t,d} \times \left(\ln\frac{1+N}{1+n_t} + 1\right)\text{, puis norme 1} \]
+Exemple avec « Je mange une pomme rouge », dans un corpus de 5 phrases :
+\begin{center}\small
+\begin{tabular}{@{}L{0.16}R{0.21}R{0.21}R{0.21}R{0.21}@{}}
+\toprule
+\textbf{Mot} & \textbf{Phrases avec ce mot} & \textbf{IDF (le nôtre)} & \textbf{TF-IDF (le nôtre)} & \textbf{scikit-learn}\\\midrule
+rouge & 1 sur 5 & 0,699 & 0,2 $\times$ 0,699 = 0,140 & 0,578\\
+pomme & 3 sur 5 & 0,222 & 0,2 $\times$ 0,222 = 0,044 & 0,387\\
+\bottomrule
+\end{tabular}
+\end{center}
+Les valeurs changent, mais l'ordre reste le même : « rouge » décrit mieux la phrase que « pomme ».
+
+\subsection{Vecteurs de mots}
+\begin{center}\small
+\begin{tabular}{@{}L{0.18}L{0.46}L{0.36}@{}}
+\toprule
+\textbf{Modèle} & \textbf{Principe} & \textbf{Réglages}\\\midrule
+CBOW & devine le mot à partir de son contexte & 100 dimensions, fenêtre 5, 5 époques\\
+Skip-gram & devine le contexte à partir du mot & les mêmes\\
+FastText & Skip-gram, avec des morceaux de mots & les mêmes, 100~000 cases pour les morceaux\\
+GloVe & factorise la matrice des co-occurrences & 100 dimensions, fenêtre 5, 15 époques, Adagrad 0,05\\
+\bottomrule
+\end{tabular}
+\end{center}
+GloVe, que nous avons programmé nous-mêmes, minimise la formule suivante, avec $x_{max} = 100$ et $\alpha = 0{,}75$ :
+\[ \sum_{i,j} f(X_{ij})\,\left(w_i \cdot \tilde w_j + b_i + \tilde b_j - \ln X_{ij}\right)^2 \qquad\qquad f(x) = \min\left(1, (x/x_{max})^{\alpha}\right) \]
+La \textbf{similarité cosinus} vaut $\cos(u,v) = \dfrac{u \cdot v}{\|u\|\,\|v\|}$. Exemples mesurés avec nos vecteurs :
+\begin{center}\small
+\begin{tabular}{@{}L{0.36}R{0.16}R{0.16}R{0.16}R{0.16}@{}}
+\toprule
+\textbf{Paire} & \textbf{CBOW} & \textbf{Skip-gram} & \textbf{FastText} & \textbf{GloVe}\\\midrule
+acteur / comédien & 0,71 & 0,80 & 0,78 & 0,75\\
+excellent / exellent (faute) & 0,77 & 0,79 & 0,81 & 0,41\\
+triste / gai (contraires) & 0,55 & 0,70 & 0,67 & 0,35\\
+excellent / nul (contraires) & 0,20 & 0,28 & 0,29 & 0,43\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Mesures}
+Exemple avec le SVM du spam, sur 1~032 messages de test : 120 spams trouvés (VP), 8 manqués (FN), 6 messages normaux bloqués (FP) et 898 bien classés (VN).
+\begin{center}\small
+\begin{tabular}{@{}L{0.17}L{0.45}L{0.38}@{}}
+\toprule
+\textbf{Mesure} & \textbf{Question posée} & \textbf{Calcul}\\\midrule
+Exactitude & Quelle part des réponses est juste ? & (120 + 898) / 1~032 = 98,6~\%\\
+Précision & Parmi les messages bloqués, combien de vrais spams ? & 120 / (120 + 6) = 95,2~\%\\
+Rappel & Parmi les vrais spams, combien sont trouvés ? & 120 / (120 + 8) = 93,8~\%\\
+F1 & Quel équilibre entre les deux ? & 2 $\times$ 120 / (2 $\times$ 120 + 6 + 8) = 94,5~\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \textbf{Perplexité :} $e^{\text{perte moyenne par mot}}$. Avec 81,9, le modèle hésite comme s'il choisissait entre 82 mots également probables, sur un vocabulaire de 11~379.
+\item \textbf{BLEU :} compare les suites de 1 à 4 mots de la traduction à celles des références, et pénalise les phrases trop courtes. Il va de 0 à 100.
+\item \textbf{F1 par entité :} une entité compte seulement si son début, sa fin et son type sont exacts.
+\end{itemize}
+
+\clearpage
+\section{Questions possibles}
+\themeq{Le projet et ses choix}
+\Q{Quel est le but du projet ?}
+Suivre un même document à travers toutes les étapes du traitement du langage : nettoyage, vecteurs, puis réseaux de neurones. L'utilisateur voit l'effet de chaque étape et compare plusieurs modèles sur la même tâche.
+\Q{Qu'avez-vous entraîné vous-mêmes, et qu'avez-vous repris ?}
+Nous avons entraîné les 20 modèles de sentiment, d'entités, de spam, de vecteurs, de traduction et de génération. Nous utilisons des modèles existants (spaCy, Stanza et NLTK) pour les étiquettes grammaticales, les dépendances, les lemmes et les entités de la page Prétraitement.
+\Q{Pourquoi PyTorch et pas TensorFlow ?}
+TensorFlow n'utilise plus les cartes graphiques directement sous Windows depuis la version 2.11. PyTorch le fait, et il permet d'écrire simplement un modèle particulier comme le CRF.
+\Q{Pourquoi ne pas utiliser BERT ?}
+Le but était de comprendre et de comparer des modèles que nous pouvons entraîner entièrement. BERT est déjà entraîné sur beaucoup de textes. Il serait sans doute meilleur, et c'est la suite logique du projet.
+\Q{Pourquoi séparer l'interface et l'API ?}
+Les modèles sont en Python et l'interface en JavaScript. En les séparant, on peut modifier ou tester l'un sans toucher à l'autre.
+
+\themeq{Les données}
+\Q{Pourquoi trois parties : train, validation et test ?}
+Le train sert à apprendre. La validation sert à choisir l'époque et à arrêter l'entraînement. Le test sert une seule fois, à la fin. Si on choisissait avec le test, son score serait trop optimiste.
+\Q{Qu'est-ce qu'une fuite de données ? En avez-vous trouvé ?}
+C'est un texte présent à la fois dans le train et dans le test : le modèle peut l'avoir retenu par cœur. Nous avons retiré du train 123 avis d'IMDB, 24 d'Allociné et 7~127 phrases de WikiANN. Nous avons cherché les textes identiques, pas les textes presque identiques.
+\Q{Pourquoi découper la traduction par phrase anglaise ?}
+Une phrase anglaise a souvent plusieurs traductions. Avec un découpage au hasard, elle pourrait être dans le train avec une traduction, et dans le test avec une autre.
+\Q{Pourquoi garder les 300 derniers mots d'un avis ?}
+Il faut limiter la longueur pour l'entraînement, et l'auteur donne souvent son avis final à la fin. Cela coupe 23,2~\% des avis anglais, mais seulement 2,1~\% des avis français.
+\Q{Que devient un mot inconnu ?}
+Il est remplacé par la marque \texttt{<unk>}. Cela concerne 3,2~\% des mots du test d'IMDB et 4,2~\% de ceux d'Allociné. Pour les entités, nous masquons 5~\% des mots pendant l'entraînement, et le modèle s'aide des caractères.
+\Q{Retirez-vous les mots vides avant l'analyse de sentiment ?}
+Non. « Ne », « pas » ou « not » sont souvent dans ces listes, mais ils changent le sens d'un avis. Nous gardons aussi « ! » et « ? ». La page Prétraitement permet de les retirer pour voir l'effet.
+
+\themeq{Prétraitement et vecteurs}
+\Q{Quelle différence entre stemming et lemmatisation ?}
+Le stemming coupe la fin du mot avec des règles, la lemmatisation cherche sa forme du dictionnaire. Pour « studies », Porter donne « studi » et le lemme est « study ». Le stemming est plus rapide, mais il peut confondre des mots : Porter réduit « organizing » à « organ ».
+\Q{Pourquoi votre TF-IDF est-il différent de celui de scikit-learn ?}
+Scikit-learn utilise le logarithme naturel, ajoute un lissage et ramène chaque ligne à une norme de 1. Nous utilisons la formule simple, avec un logarithme de base 10. Les deux sont corrects.
+\Q{CBOW ou Skip-gram ?}
+CBOW devine le mot à partir du contexte : il est plus rapide (96 s contre 246 s chez nous). Skip-gram devine le contexte à partir du mot : il est réputé meilleur pour les mots rares.
+\Q{Qu'apporte FastText ?}
+Il découpe les mots en morceaux de lettres. Il donne donc un vecteur à un mot jamais vu. Pour « excellentissimme », mal écrit, il propose « excellentissime ». Les trois autres modèles ne répondent rien.
+\Q{Quelle différence entre Word2Vec et GloVe ?}
+Word2Vec apprend en parcourant le texte, une fenêtre après l'autre. GloVe compte d'abord toutes les co-occurrences du corpus, puis cherche des vecteurs qui les expliquent.
+\Q{Pourquoi « triste » et « gai » sont-ils proches ?}
+Ils apparaissent dans les mêmes contextes, comme « un film très\dots ». Ces modèles voient le contexte, pas le sens. La similarité mesure donc une ressemblance d'usage.
+\Q{Pourquoi le cosinus plutôt que la distance euclidienne ?}
+Le cosinus compare la direction des vecteurs et ignore leur longueur, qui dépend entre autres de la fréquence du mot.
+
+\themeq{Analyse de sentiment}
+\Q{Pourquoi le RNN simple est-il le dernier ?}
+Le gradient diminue à chaque pas de temps : après des centaines de mots, le début du texte n'a presque plus d'influence. En anglais, il obtient 64,2~\% sur le train et 63,3~\% sur le test. Il n'arrive donc pas à apprendre, ce n'est pas du surapprentissage.
+\Q{Quelle différence entre LSTM et GRU ?}
+Le LSTM a trois portes et deux mémoires, le GRU deux portes et une seule mémoire. Le GRU a donc un quart de paramètres en moins dans sa couche. Il a été meilleur dans nos deux langues, mais ce n'est pas une règle générale.
+\Q{Pourquoi le CNN est-il le meilleur en anglais ?}
+Il repère des groupes de 2 à 4 mots, comme « waste of time », où qu'ils soient. Cela suffit souvent pour un avis. Avec seulement 22~303 avis longs, les réseaux récurrents apprennent plus difficilement. C'est notre explication : nous ne l'avons pas testée séparément.
+\Q{Peut-on comparer les scores en français et en anglais ?}
+Avec prudence. Le corpus français a six fois plus d'avis, et ils sont plus courts. La langue n'est donc pas la seule différence.
+\Q{À quoi sert le masque ?}
+Dans un lot, les textes courts sont complétés par des zéros. Le masque empêche le réseau récurrent de les lire. Sans lui, le LSTM anglais passe de 83,3~\% à 80,1~\%.
+\Q{Le modèle comprend-il la négation et l'ironie ?}
+Mal. « Le film n'est pas mauvais du tout. » est jugé négatif par nos quatre modèles, sans doute parce que le mot « mauvais » pèse trop. « Bravo, encore deux heures de ma vie perdues. » est jugé positif par les quatre, sans doute à cause de « Bravo ».
+\Q{Avez-vous utilisé vos vecteurs Word2Vec dans ces réseaux ?}
+Non. Les embeddings partent de valeurs aléatoires et sont appris avec la tâche. Partir de nos vecteurs serait une expérience intéressante, surtout avec peu de données.
+
+\themeq{Entités nommées}
+\Q{Qu'est-ce que le schéma BIO ?}
+B marque le début d'une entité, I la suite et O le reste. « Marie Curie travaille à Paris » donne B-PER, I-PER, O, O, B-LOC. Le B permet de séparer deux entités du même type qui se suivent.
+\Q{Que fait le CRF de plus que le Bi-LSTM ?}
+Le Bi-LSTM seul choisit chaque étiquette séparément. Le CRF choisit la meilleure suite entière. Sans lui, 2~669 phrases du test sur 30~000 ont une suite impossible ; avec lui, aucune.
+\Q{L'exactitude par mot change peu (90,4~\% et 90,7~\%). Pourquoi le F1 gagne-t-il 5,7 points ?}
+Une seule étiquette fausse suffit à perdre une entité de plusieurs mots. Le CRF corrige surtout les suites incohérentes : peu d'étiquettes changent, mais beaucoup d'entités deviennent exactes.
+\Q{Pourquoi « Bi »-LSTM ?}
+Il lit la phrase dans les deux sens. Pour savoir si « Washington » est une personne ou un lieu, les mots qui suivent comptent autant que ceux qui précèdent.
+\Q{Pourquoi un seul modèle pour trois langues ?}
+Les trois corpus viennent de Wikipédia et ont les mêmes étiquettes. Un seul modèle est plus simple à utiliser. Le F1 est de 83,0~\% en français, 82,0~\% en arabe et 76,5~\% en anglais. Nous n'avons pas comparé avec un modèle par langue.
+\Q{Pourquoi les organisations sont-elles les plus difficiles ?}
+Leur nom contient souvent un lieu ou une personne. Leur premier mot est pris pour un lieu dans 9,1~\% des cas, et pour une personne dans 7,1~\% des cas. Leur F1 est de 72,8~\%.
+
+\themeq{Traduction et génération}
+\Q{Comment fonctionne le Seq2Seq ?}
+Un premier LSTM lit la phrase anglaise et la résume dans son état final. Un second LSTM part de cet état et écrit le français mot par mot, jusqu'à la marque de fin.
+\Q{Qu'est-ce que le \emph{teacher forcing} ?}
+Pendant l'entraînement, le décodeur reçoit le bon mot précédent, même s'il s'est trompé. L'apprentissage est plus rapide. En utilisation, il reçoit ses propres mots, donc une erreur peut en entraîner d'autres.
+\Q{Pourquoi seulement des phrases de 10 mots ?}
+Toute la phrase doit tenir dans un vecteur de taille fixe. Le BLEU passe déjà de 48,6 pour les phrases de 2 à 6 mots à 32,6 pour celles de 9 ou 10 mots. L'attention réglerait ce problème : le décodeur pourrait relire chaque mot anglais.
+\Q{Un BLEU de 42 est-il un bon score ?}
+Pour ces phrases courtes et simples, oui. Il ne se compare pas aux scores publiés sur des textes longs. Le score de 63,9 sur le train montre aussi un surapprentissage.
+\Q{Comment le modèle de génération choisit-il un mot ?}
+Il calcule une probabilité pour chaque mot, puis en tire un au sort. La \textbf{température} règle le hasard : basse, le texte est prudent et répétitif ; haute, il est plus varié mais moins cohérent. Nous utilisons 0,8 par défaut.
+\Q{Pourquoi le texte généré n'a-t-il pas de sens ?}
+Le modèle apprend seulement quel mot suit les autres, sur trois romans. Il imite le style de Jules Verne, sans plan ni idée à exprimer.
+
+\themeq{Entraînement et évaluation}
+\Q{Comment avez-vous limité le surapprentissage ?}
+Avec le dropout, l'arrêt anticipé et le choix de la meilleure époque en validation. Il en reste : 4,1 points d'écart entre train et test pour le CNN anglais, 6,6 pour le Bi-LSTM-CRF.
+\Q{Pourquoi limiter le gradient ?}
+Dans un réseau récurrent, il peut devenir très grand d'un coup et dérégler les poids. Nous ramenons sa norme à un maximum fixé.
+\Q{Pourquoi regarder le F1 pour le spam ?}
+Il n'y a que 12,4~\% de spams. Toujours répondre « normal » donnerait 87,6~\% d'exactitude sans trouver un seul spam. Le F1 serait alors de zéro.
+\Q{Pourquoi le K-Fold seulement pour le spam ?}
+Ce corpus est petit : avec cinq découpages, le choix du modèle dépend moins du hasard. Les réseaux ont plus de données et sont longs à entraîner, donc une validation fixe suffit.
+\Q{Vos écarts entre modèles sont-ils fiables ?}
+Pour les grands écarts, oui. Avec environ 20~000 avis de test, l'incertitude est de 0,3 à 0,4 point. Mais un même CNN a donné 93,9~\% puis 93,4~\% : un écart de moins d'un point ne prouve rien. Pour le spam, le test n'a que 128 spams, donc l'écart entre les trois modèles est peu sûr. Il faudrait plusieurs entraînements et plus de messages pour conclure.
+\Q{Comment avez-vous choisi les réglages ?}
+Ce sont des valeurs courantes, avec un pas plus petit pour le RNN simple. Nous n'avons pas fait de recherche systématique : c'est une amélioration possible.
+
+\themeq{L'application}
+\Q{Comment savez-vous que l'application fonctionne ?}
+Des tests automatiques comparent nos calculs à des résultats connus et vérifient les réponses de l'API. À la dernière exécution complète, 333 tests ont réussi, aucun n'a échoué et 24 ont été ignorés, faute d'un fichier, d'un modèle ou d'une bibliothèque.
+\Q{Les documents sont-ils gardés ?}
+Non. L'API lit le PDF dans un dossier temporaire, aussitôt supprimé. Tout se passe sur l'ordinateur, sans service extérieur.
+\Q{Que se passe-t-il avec un PDF scanné ?}
+Il contient des images, pas de texte. L'interface le signale, mais ne lit pas les images.
+\Q{Que feriez-vous avec plus de temps ?}
+Ajouter l'attention au Seq2Seq, comparer nos modèles à BERT, ajouter une classe « neutre » au sentiment, et entraîner plus longtemps le Bi-LSTM-CRF et le Seq2Seq, qui progressaient encore à la dernière époque.
+\end{document}

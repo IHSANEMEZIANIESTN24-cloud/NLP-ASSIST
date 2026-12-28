@@ -1,0 +1,341 @@
+% Rapport de projet, Atelier TLN
+% Compilation : pdflatex rapport.tex (deux fois, pour le sommaire et les renvois)
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\usepackage[french]{babel}
+\frenchsetup{og=«,fg=»,StandardLists=true}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{array,booktabs}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{images/}}
+\definecolor{stylo}{HTML}{174A8E}
+\definecolor{marqueur}{HTML}{FFE45C}
+\definecolor{gris}{HTML}{566074}
+\titleformat{\section}{\Large\bfseries\color{stylo}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{4pt}
+\captionsetup{font=small,labelfont={bf,color=stylo},skip=5pt}
+\addto\captionsfrench{\def\tablename{Tableau}}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{10pt plus 3pt minus 3pt}
+\setlength{\intextsep}{8pt plus 3pt minus 3pt}
+\setlength{\floatsep}{8pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{\dimexpr#1\linewidth-2\tabcolsep\relax}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{\dimexpr#1\linewidth-2\tabcolsep\relax}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Atelier TLN}
+\fancyhead[R]{\small\color{gris}Rapport de projet}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\auteurs}{\textbf{Fatima LAHRAOUI}\\ {\small\color{gris} fatima.lahraoui.estn25@ump.ac.ma}\\[4pt] \textbf{Ihsane MEZIANI}\\ {\small\color{gris} ihsane.meziani.estn24@ump.ac.ma}}
+\newcommand{\enseignante}{Pr. Omayma Mahmoudi}
+
+\hypersetup{pdftitle={Atelier TLN : rapport de projet}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large Université Mohammed Premier\par}
+\vspace{0.2cm}
+{\Large\bfseries École Supérieure de Technologie de Nador\par}
+\vspace{0.9cm}
+Filière : Intelligence Artificielle et Ingénierie des Données\par
+Module : Machine Learning\par
+\vspace{2.6cm}
+{\Large\color{gris} Projet de groupe\par}
+\vspace{0.6cm}
+{\fontsize{40}{48}\selectfont\bfseries Atelier \setlength{\fboxsep}{5pt}\colorbox{marqueur}{TLN}\par}
+\vspace{0.7cm}
+{\large Une application pour explorer un document en français, en anglais et en arabe\par}
+\vspace{1.2cm}
+\includegraphics[width=0.92\linewidth]{couverture}
+\vfill
+\begin{minipage}[t]{0.55\linewidth}\raggedright\textcolor{gris}{Réalisé par}\\[3pt]\auteurs\end{minipage}\hfill
+\begin{minipage}[t]{0.38\linewidth}\raggedleft\textcolor{gris}{Encadré par}\\[3pt]\textbf{\enseignante}\end{minipage}
+\vspace{1.4cm}
+
+Année universitaire 2026/2027
+\end{titlepage}
+
+\setcounter{page}{2}
+\section*{Résumé}
+Ce projet de Machine Learning porte sur l’analyse automatique de textes. Nous avons construit une application web, l’\textbf{Atelier TLN}, qui importe un PDF en français, en anglais ou en arabe, puis suit son texte du nettoyage jusqu’aux réseaux de neurones. Nous avons entraîné nous-mêmes 20 modèles, sur des corpus publics. Sur les données de test, notre GRU classe correctement 94,9~\% des avis de films français, notre Bi-LSTM-CRF atteint 80,4~\% de F1 sur les entités nommées en trois langues, et notre SVM obtient 94,5~\% de F1 sur la détection de spam.
+
+\textbf{Mots-clés :} Machine Learning, TLN, prétraitement, TF-IDF, Word2Vec, GloVe, FastText, CNN, LSTM, GRU, Bi-LSTM-CRF, Seq2Seq.
+
+\renewcommand{\contentsname}{Sommaire}
+{\setlength{\parskip}{1pt}\tableofcontents}
+\newpage
+
+\section{Introduction}
+
+\subsection{Contexte et objectifs}
+
+Le traitement du langage naturel (TLN, ou NLP en anglais) apprend à une machine à comprendre et à produire du texte. C’est un domaine où le Machine Learning est partout : classer un avis, trouver un nom de ville, traduire une phrase. Ces méthodes sont souvent présentées séparément. Notre objectif était de les réunir dans une seule application, où l’on voit leur effet sur un vrai document. Nous nous sommes fixé trois règles :
+
+\begin{itemize}
+  \item \textbf{entraîner nos propres modèles}, des classifieurs simples aux réseaux de neurones ;
+  \item \textbf{comparer plusieurs modèles} pour une même tâche, avec les mêmes données ;
+  \item \textbf{ne montrer que des résultats mesurés}, sur des données de test jamais vues pendant l’entraînement.
+\end{itemize}
+
+\subsection{Démarche}
+
+Le projet a suivi cinq étapes : choisir et nettoyer les corpus, préparer les textes, entraîner et comparer les modèles, créer l’interface, puis tester l’ensemble.
+
+\section{L’application}
+
+\subsection{Architecture}
+
+L’application a deux parties, comme le montre la figure~\ref{fig:archi}. L’interface, en Next.js, affiche les pages et les graphiques. L’API, en FastAPI, fait les calculs en Python. Les réseaux de neurones sont écrits avec PyTorch, qui permet de les entraîner sur une carte graphique sous Windows.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=13.4cm]{fig_architecture}
+  \caption{Architecture de l’application}
+  \label{fig:archi}
+\end{figure}
+
+\subsection{Utilisation}
+
+L’utilisateur dépose un PDF ou colle un texte (figure~\ref{fig:accueil}). Le texte est extrait, la langue est détectée, puis le document peut être repris dans chaque page. Sans document, chaque page propose un exemple. Le tableau~\ref{tab:couverture} résume les fonctions de l’application.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=11.4cm]{app_accueil}
+  \caption{Page d’accueil après l’import d’un PDF en français}
+  \label{fig:accueil}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Fonctions de l’application}
+  \label{tab:couverture}
+  \begin{tabular}{@{}L{0.19}L{0.55}L{0.26}@{}}
+    \toprule
+    \textbf{Partie} & \textbf{Fonctions} & \textbf{Outils} \\
+    \midrule
+    Introduction & Histoire, applications, niveaux du langage, défis, ELIZA, expressions régulières & Python \\
+    Prétraitement & Normalisation, tokenisation, stemming, lemmatisation, POS, NER, matchers, dépendances, constituants & NLTK, spaCy, Stanza \\
+    Représentation & Sac de mots, N-grams, TF-IDF, Word2Vec, GloVe, FastText, similarité cosinus & scikit-learn, gensim, PyTorch \\
+    Deep Learning & CNN, RNN, LSTM, GRU, Bi-LSTM-CRF, génération de texte, Seq2Seq & PyTorch \\
+    Bonus & Résumé par TF-IDF, détection de spam avec validation croisée & scikit-learn \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Du texte aux vecteurs}
+
+\subsection{Introduction au NLP}
+
+Cette page présente le domaine avec des essais interactifs. Nous avons réécrit le principe d’\textbf{ELIZA} avec sept règles en français : à «Mon ami dit que je suis triste», il répond «Pourquoi votre ami dit-il que vous êtes triste ?». Il repère un motif, mais ne comprend rien. D’autres essais montrent les difficultés de la langue, comme l’ironie ou les textes bruyants.
+
+\subsection{Prétraitement}
+
+La figure~\ref{fig:pre} montre le nettoyage d’une phrase, étape par étape. Chaque étape peut être activée ou non. La page compare aussi trois stemmers (Porter, Snowball et Lancaster) à la lemmatisation, puis montre les étiquettes grammaticales, les entités et l’arbre de dépendances (figure~\ref{fig:dep}). Pour cette partie, nous utilisons les modèles déjà entraînés de spaCy et de Stanza.
+
+Nous avons appliqué ces étapes à \textbf{quatre corpus} : articles de CNN, SMS, résumés biomédicaux et tweets. Cette comparaison montre qu’il n’existe pas de prétraitement valable partout : supprimer les chiffres aide pour des tweets, mais détruit des noms de protéines comme «RDH12».
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=10.2cm]{app_pretraitement}
+  \caption{Prétraitement d’une phrase dans l’application}
+  \label{fig:pre}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=8.8cm]{app_dependances}
+  \caption{Arbre de dépendances de «Marie mange une pomme dans le jardin.»}
+  \label{fig:dep}
+\end{figure}
+
+\subsection{Représentation}
+
+Le sac de mots et le TF-IDF sont calculés à la main, puis comparés à scikit-learn. Nous avons ensuite entraîné quatre modèles de vecteurs~\cite{ref1}~\cite{ref2}~\cite{ref3} sur 159\,461 critiques d’Allociné, soit 15,3 millions de mots, en dimension 100. Le tableau~\ref{tab:voisins} compare leurs mots les plus proches.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Mots les plus proches selon chaque modèle (extrait)}
+  \label{tab:voisins}
+  \begin{tabular}{@{}L{0.22}L{0.29}L{0.24}L{0.25}@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{excellent} & \textbf{acteur} & \textbf{triste} \\
+    \midrule
+    Word2Vec CBOW & exellent, exceptionnel, bon & comédien, actrice, acteurs & émouvant, touchant, optimiste \\
+    Word2Vec Skip-gram & excellant, exellent, excelent & comédien, actrice, vijay & émouvant, gai, touchant \\
+    FastText & excelent, excellant, excellentissime & comédien, vijay, actrice & déprimant, touchant, émouvant \\
+    GloVe & génial, bon, parfait & jeu, comédien, principal & drôle, touchant, émouvant \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+FastText découpe les mots en morceaux : il rapproche «excellent» de ses fautes d’orthographe et de «excellentissime». GloVe propose plutôt des mots présents dans les mêmes phrases. Des contraires sont parfois voisins, comme «triste» et «gai», car ils apparaissent dans les mêmes contextes.
+
+\section{Données et méthode}
+
+Le tableau~\ref{tab:donnees} présente les corpus d’entraînement. Un texte présent à la fois dans le train et dans le test gonfle les scores. Nous avons donc cherché ces fuites et retiré les textes concernés : 123 avis pour IMDB, 24 pour Allociné et 7\,127 phrases pour WikiANN. Pour la traduction, le découpage se fait par phrase anglaise, afin qu’une phrase de test ne soit jamais vue avec une autre traduction.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Corpus utilisés, après nettoyage}
+  \label{tab:donnees}
+  \begin{tabular}{@{}L{0.23}L{0.23}L{0.13}R{0.14}R{0.14}R{0.13}@{}}
+    \toprule
+    \textbf{Corpus} & \textbf{Tâche} & \textbf{Langue} & \textbf{Train} & \textbf{Validation} & \textbf{Test} \\
+    \midrule
+    IMDB~\cite{ref4} & Sentiment & en & 22\,303 & 2\,478 & 24\,801 \\
+    Allociné & Sentiment, vecteurs & fr & 143\,494 & 15\,943 & 19\,928 \\
+    WikiANN~\cite{ref5} & Entités nommées & fr, en, ar & 52\,873 & 30\,000 & 30\,000 \\
+    SMS Spam & Spam & en & 4\,127 & K-Fold & 1\,032 \\
+    Tatoeba & Traduction & en $\rightarrow$ fr & 143\,974 & 2\,076 & 2\,076 \\
+    Jules Verne, 3 romans & Génération (en mots) & fr & 304\,575 & 16\,921 & 16\,921 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La méthode est la même pour tous les réseaux. Le vocabulaire est appris sur le train seulement. L’optimiseur est Adam, avec du dropout contre le surapprentissage. Après chaque époque, nous mesurons le score de validation : l’entraînement s’arrête s’il ne progresse plus, et nous gardons la meilleure époque. Le test sert \textbf{une seule fois}, à la fin. L’ensemble des entraînements a pris environ 1~h~50 sur une carte RTX 4070 portable.
+
+\section{Modèles et résultats}
+
+\subsection{Analyse de sentiment}
+
+Quatre réseaux classent un avis de film comme positif ou négatif. Le \textbf{CNN}~\cite{ref6} repère des groupes de 2 à 4 mots. Le \textbf{RNN simple} lit les mots un par un avec une mémoire courte. Le \textbf{LSTM} et le \textbf{GRU} ajoutent des portes, qui choisissent quoi retenir et quoi oublier. La figure~\ref{fig:sent} donne leur exactitude sur le test.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=12.8cm]{fig_sentiment}
+  \caption{Exactitude sur le test, en~\% (classes équilibrées)}
+  \label{fig:sent}
+\end{figure}
+
+Le CNN est le meilleur en anglais (87,7~\%) et le GRU en français (94,9~\%). Le RNN simple est toujours dernier. En anglais, il n’atteint que 64,2~\% sur le train : il ne surapprend pas, il n’arrive pas à apprendre ces longs textes. Le français compte six fois plus d’avis d’entraînement, et l’écart entre les modèles y est bien plus petit. La langue et la longueur des avis changent aussi, donc cette comparaison reste prudente.
+
+Sur la figure~\ref{fig:courbes}, l’écart entre le train et la validation grandit avec les époques : c’est le début du surapprentissage. Entre le train et le test, il est de 4,1 points pour le CNN anglais et de 1,7 point pour le GRU français.
+
+Nous avons aussi mesuré l’effet du \textbf{masque}, qui cache les zéros ajoutés pour égaliser la longueur des textes. En anglais, le LSTM obtient 83,3~\% avec le masque et 80,1~\% sans lui : lire ces zéros lui fait perdre 3,1 points.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=13.0cm]{fig_courbes}
+  \caption{Courbes d’apprentissage des deux meilleurs modèles de sentiment}
+  \label{fig:courbes}
+\end{figure}
+
+\subsection{Entités nommées}
+
+Le modèle trouve les personnes, les organisations et les lieux, avec le schéma \textbf{BIO} : B pour le début d’une entité, I pour la suite, O pour le reste. Nous comparons un Bi-LSTM seul et un Bi-LSTM suivi d’un CRF~\cite{ref7}, qui choisit la meilleure suite d’étiquettes pour toute la phrase. Une entité ne compte que si ses limites et son type sont exacts.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=12.8cm]{fig_ner}
+  \caption{F1 des entités sur le test, en~\%}
+  \label{fig:ner}
+\end{figure}
+
+Le CRF fait passer le F1 de \textbf{74,7~\% à 80,4~\%}, et il améliore les trois langues et les trois types (figure~\ref{fig:ner}). Pourtant, mot par mot, les deux modèles sont presque égaux : 90,4~\% et 90,7~\% d’étiquettes justes. Le gain vient de la cohérence : sans CRF, 2\,669 phrases sur 30\,000 ont une suite impossible, comme un I-LOC juste après un O ; avec le CRF, aucune. La figure~\ref{fig:arabe} montre un cas où seul le CRF trouve la ville de Rabat.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=7.4cm]{app_entites_arabe}
+  \caption{Entités trouvées dans un texte arabe : en bas, seul le modèle avec CRF étiquette «Rabat»}
+  \label{fig:arabe}
+\end{figure}
+
+\subsection{Détection de spam}
+
+Pour cette tâche bonus, nous comparons trois modèles classiques sur un TF-IDF. Seuls 12,4~\% des SMS sont des spams : toujours répondre «normal» donnerait déjà 87,6~\% d’exactitude. Nous regardons donc le F1. Le modèle est choisi par validation croisée sur le train (tableau~\ref{tab:spam}).
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Détection de spam sur 1\,032 SMS de test}
+  \label{tab:spam}
+  \begin{tabular}{@{}L{0.3}R{0.25}R{0.15}R{0.15}R{0.15}@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{F1 en K-Fold (k = 5)} & \textbf{F1 test} & \textbf{Précision} & \textbf{Rappel} \\
+    \midrule
+    Naive Bayes & 93,0~\% $\pm$ 1,0~\% & 92,6~\% & 98,3~\% & 87,5~\% \\
+    Régression logistique & 93,1~\% $\pm$ 1,4~\% & 92,7~\% & 91,6~\% & 93,8~\% \\
+    \textbf{SVM linéaire} (retenu) & \textbf{93,9~\% $\pm$ 1,2~\%} & \textbf{94,5~\%} & \textbf{95,2~\%} & \textbf{93,8~\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La figure~\ref{fig:conf} détaille les erreurs. Le SVM manque 8 spams sur 128 et bloque 6 messages normaux sur 904. Le CNN anglais se trompe plus souvent sur les avis négatifs.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=11.8cm]{fig_confusion}
+  \caption{Matrices de confusion sur le test des trois modèles retenus}
+  \label{fig:conf}
+\end{figure}
+
+\subsection{Traduction et génération de texte}
+
+Le \textbf{Seq2Seq}~\cite{ref8} traduit de l’anglais vers le français : un premier LSTM résume la phrase dans un vecteur, un second écrit la traduction. Il obtient un BLEU de \textbf{42,3} sur le test, pour des phrases de 10 mots au plus, contre 63,9 sur le train. Le score baisse avec la longueur (figure~\ref{fig:gen}) : sans attention, toute la phrase doit tenir dans un seul vecteur.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=12.4cm]{fig_generation}
+  \caption{Traduction selon la longueur, et apprentissage du modèle de génération}
+  \label{fig:gen}
+\end{figure}
+
+Pour la \textbf{génération}, un LSTM apprend à prédire le mot suivant dans trois romans de Jules Verne. Sa perplexité (plus elle est basse, mieux c’est) est de 81,9 sur le test et de 34,7 sur le train : trois romans sont peu pour apprendre une langue. Les phrases imitent le style de l’auteur, mais elles n’ont pas de vrai sens.
+
+\section{Tests de l’application}
+
+Des tests automatiques vérifient l’application. Ils comparent nos calculs à des résultats connus d’avance, par exemple pour le TF-IDF, la similarité cosinus et les co-occurrences. Ils vérifient aussi que le CRF refuse les suites BIO impossibles, et que l’API répond correctement à un fichier abîmé ou qui n’est pas un PDF. À la dernière exécution, le 28 décembre 2026, \textbf{333 tests ont réussi et aucun n’a échoué}. 24 tests ont été ignorés, car ils demandent un fichier ou une bibliothèque absente.
+
+\section{Limites et perspectives}
+
+\begin{itemize}
+  \item \textbf{Domaine étroit} : nos modèles de sentiment ne connaissent que des critiques de films.
+  \item \textbf{Erreurs simples} : dans «Le Maroc a gagné contre la France.», le modèle d’entités trouve «France», mais manque «Maroc».
+  \item \textbf{Reproductibilité} : un même entraînement varie un peu (CNN français : 93,9~\%, puis 93,4~\%).
+  \item \textbf{PDF scannés} : l’interface signale l’absence de texte, mais l’OCR n’y est pas branché.
+  \item \textbf{Classes limitées} : pas d’avis «neutre» pour le sentiment, pas de dates pour les entités.
+\end{itemize}
+
+La suite la plus utile serait d’ajouter l’\textbf{attention} au Seq2Seq, puis de comparer nos modèles à un Transformer comme BERT. Un entraînement plus long pourrait aussi aider le Bi-LSTM-CRF et le Seq2Seq, qui progressaient encore à la dernière époque autorisée.
+
+\section{Conclusion}
+
+L’Atelier TLN réunit dans une seule application les étapes du traitement d’un texte, du nettoyage d’une phrase à sa traduction. Entraîner nous-mêmes les modèles nous a appris trois choses. La qualité des données compte autant que l’architecture : il faut chercher les doublons et les fuites. Le meilleur modèle dépend de la tâche : le CNN gagne en anglais, le GRU en français. Enfin, une seule mesure peut tromper : c’est le F1 par entité, et non l’exactitude par mot, qui montre l’intérêt du CRF.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+\bibitem{ref1} T. Mikolov et al., «Efficient Estimation of Word Representations in Vector Space», 2013.
+\bibitem{ref2} J. Pennington, R. Socher et C. Manning, «GloVe: Global Vectors for Word Representation», EMNLP, 2014.
+\bibitem{ref3} P. Bojanowski et al., «Enriching Word Vectors with Subword Information», TACL, 2017.
+\bibitem{ref4} A. Maas et al., «Learning Word Vectors for Sentiment Analysis», ACL, 2011.
+\bibitem{ref5} X. Pan et al., «Cross-lingual Name Tagging and Linking for 282 Languages», ACL, 2017.
+\bibitem{ref6} Y. Kim, «Convolutional Neural Networks for Sentence Classification», EMNLP, 2014.
+\bibitem{ref7} Z. Huang, W. Xu et K. Yu, «Bidirectional LSTM-CRF Models for Sequence Tagging», 2015.
+\bibitem{ref8} I. Sutskever, O. Vinyals et Q. Le, «Sequence to Sequence Learning with Neural Networks», NeurIPS, 2014.
+\end{thebibliography}
+\endgroup
+
+\end{document}
