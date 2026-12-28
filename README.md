@@ -1,12 +1,20 @@
 # Atelier TLN
 
-Application de traitement du langage naturel en français, en anglais et en arabe. On importe un PDF, puis on applique au texte chaque notion des chapitres 1 à 4 du cours.
+Application de traitement du langage naturel en français, en anglais et en arabe. On importe un PDF, puis on suit son texte du nettoyage jusqu'aux réseaux de neurones.
 
 - **Interface :** Next.js, dans `web/`
 - **API :** FastAPI, dans `src/pdf_nlp_assistant/`
 - **Modèles :** entraînés dans ce projet avec PyTorch, scikit-learn et gensim
 
-## Installation (Windows)
+## Démarrage rapide (Windows)
+
+1. Télécharger le projet : `git clone https://github.com/IHSANEMEZIANIESTN24-cloud/NLP-ASSIST.git`
+2. Double-cliquer sur **`final_INSTALLER.bat`**, une seule fois. Il installe tout : Python 3.12 et Node.js s'ils manquent (il demande avant), les bibliothèques, les modèles entraînés et le site. Il faut Internet et environ 5 Go libres.
+3. Double-cliquer sur **`final_START_ATELIER.bat`** à chaque utilisation. Le site s'ouvre sur http://localhost:3100.
+
+Après un `git pull`, relancer `final_INSTALLER.bat` pour mettre le site à jour.
+
+## Installation à la main
 
 Il faut Python 3.12 et Node.js 20.9 ou plus récent.
 
@@ -43,7 +51,7 @@ Sans entraînement, l'application démarre quand même. Les notions qui ont beso
 
 ## Lancer
 
-Double-cliquer sur `START_ATELIER.bat`, ou ouvrir deux terminaux :
+Double-cliquer sur `final_START_ATELIER.bat`, ou ouvrir deux terminaux :
 
 ```powershell
 .\.venv\Scripts\python.exe run_api.py
@@ -70,11 +78,11 @@ Un test qui a besoin d'un fichier ou d'une bibliothèque absente est ignoré, av
 
 ```
 web/                                 interface Next.js
-src/pdf_nlp_assistant/course/        notions du cours : prep (ch. 2), vectors (ch. 3), nets, train et infer (ch. 4)
+src/pdf_nlp_assistant/course/        traitements : prep (prétraitement), vectors (vecteurs), nets, train et infer (réseaux)
 src/pdf_nlp_assistant/api/course.py  routes utilisées par l'interface
 src/pdf_nlp_assistant/modules/       modules de la première version (OCR, parole, etc.)
-ACADEMIC_EXPERIMENTS/TP1/            notebook du TP n°1
-docs/RAPPORT.md                      notions couvertes, bugs corrigés, scores, limites
+ACADEMIC_EXPERIMENTS/TP1/            notebook de prétraitement sur quatre corpus
+docs/RAPPORT.md                      notions couvertes, scores, limites
 docs/DATASETS.md                     description des données
 docs/resultats/                      scores mesurés, au format JSON
 tests/                               tests automatiques
@@ -82,4 +90,4 @@ tests/                               tests automatiques
 
 `DATASETS/`, `storage/` et `Cours_prof/` ne sont pas dans Git.
 
-La première version avait une interface Streamlit, toujours disponible avec `START_PDF_NLP_ASSISTANT.bat`. Ses fonctions hors du cours demandent des modèles qui ne sont pas fournis.
+La première version avait une interface Streamlit, toujours disponible avec `START_PDF_NLP_ASSISTANT.bat`. Ses autres fonctions demandent des modèles qui ne sont pas fournis.
