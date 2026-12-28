@@ -35,6 +35,7 @@ export default function Home() {
     <main className="home">
       <section className="hero">
         <h1>Un document, <mark>toutes les étapes</mark> du NLP.</h1>
+        <p className="authors">Projet de Machine Learning réalisé par <strong>Fatima Lahraoui</strong> et <strong>Ihsane Meziani</strong></p>
         {STATIC ? (
           <>
             <p>Les modèles que nous avons entraînés, leurs courbes et matrices de confusion, et le principe de chaque notion. L’import de documents fonctionne dans la <a href={REPO}>version à installer</a>.</p>
